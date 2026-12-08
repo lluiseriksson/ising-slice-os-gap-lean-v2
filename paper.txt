@@ -13,7 +13,7 @@ December 8, 2026
 AIRR.SCIENCE Record ARR-2026-1PEAQQ7JWA8X19W4 (v2):
 https://airr.science/papers/ARR-2026-1PEAQQ7JWA8X19W4/
 Companion Repository: https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2
-(MIT, tag v1.0.0)
+(MIT, tag v1.0.1)
 
 Abstract
 We present a completely self-contained mathematical proof, standalone zero-Mathlib
@@ -81,9 +81,13 @@ This manuscript is the self-contained v2 revision of ARR-2026-1PEAQQ7JWA8X19W4 [
 definitions of its core objects, imported the volume-uniform Dobrushin gap from an unpublished internal path, lacked a public code archive, failed to restrict its OS reflection-positivity
 claims to β ≥ 0, overloaded the dressing notation Q, and stated without proof that Eπ [f P N g]
 is the middle-of-chain bulk Gibbs limit. Version 2 eliminates every one of these defects:
-• Complete self-containment (Sections 2–3): Every object (ΣL , open and periodic spatial edges EL , wγ,L , Kβ,L , S, TOS , Tb, SN (A, B), ZN , bulkGibbsSum, collapsek , VacuumTransfer,
-P , π) is defined explicitly in prose and concretely over Fin m -> F in Lean 4.36.0. Moreover, Section 3 gives a complete, elementary proof of the volume-uniform Dobrushin spec2 tanh |β|
-tral gap with the sharpened rate r∗ (β, γ) = 1−2
+• Complete self-containment (Sections 2–3): Every lattice and operator object (ΣL ,
+open and periodic spatial edges EL , wγ,L , Kβ,L , collapsek , S, TOS , Tb, SN (A, B), ZN ,
+bulkGibbsSum, VacuumTransfer, P , π) is defined explicitly in prose, and the entire finitedimensional transfer, Gibbs, positive-cone, and Markov core is defined concretely over
+Fin m -> F in standalone Lean 4.36.0 (exact boundary tabulated in Table 4). Moreover,
+Section 3 gives a complete, elementary proof of the volume-uniform Dobrushin spectral
+2 tanh |β|
+gap with the sharpened rate r∗ (β, γ) = 1−2
 tanh |γ| ≤ α.
 • Exact β ≥ 0 reflection-positivity boundary (Theorem 2.4): We cleanly separate
 the algebraic transfer-operator layer (valid throughout 2 tanh |β| + 2 tanh |γ| ≤ α < 1 for
@@ -92,9 +96,7 @@ if β ≥ 0, with an explicit counterexample at every β < 0), and keep the unno
 TOS = Dw Kβ distinct from the Perron-rescaled contraction Tb = Q−1
 w (TOS /λ)Qw on both
 CΣL and RΣL .
-• Proved bulk-Gibbs limit theorem (Theorem 6.3): We prove an exact algebraic slab
-identity and an exponential convergence bound showing that doubly-extended finite-slab
-Gibbs expectations converge to Eπ [f P N g] as M1 , M2 → ∞ at every fixed L and N .
+
 2
 
 Table 1: Positioning in the 2026 formal constructive QFT landscape (adapted and updated
@@ -138,6 +140,10 @@ L → ∞ inductive limit state; continuum limit; Wightman axioms; nonAbelian ga
 Lean formalization of real transcendental
 functions & Perron–Frobenius existence
 (prose-proved; see Table 4).
+
+• Proved bulk-Gibbs limit theorem (Theorem 6.3): We prove an exact algebraic slab
+identity and an exponential convergence bound showing that doubly-extended finite-slab
+Gibbs expectations converge to Eπ [f P N g] as M1 , M2 → ∞ at every fixed L and N .
 
 • Public standalone verification (Section 7 & Appendix A): All 30 theorems are released publicly under an MIT license in standalone zero-Mathlib Lean 4.36.0 (lean/IsingSliceOSGap.lean
 lean/AuditAxioms.lean) alongside 6 AST-audited zero-float Python/SymPy suites (7/7
@@ -212,10 +218,11 @@ TOS (σ, τ ) := wγ,L (σ) Kβ,L (σ, τ ),
 
 S(σ, τ ) := sγ,L (σ) Kβ,L (σ, τ ) sγ,L (τ ) > 0. (4)
 
-For any nonzero scalar λ ∈ R \ {0} (later taken to be the Perron–Frobenius eigenvalue λL > 0
+3
+
+For any nonzero scalar λ ∈ R \ {0} (later taken to be the Perron–Frobenius eigenvalue λL > 0
 of S), define the rescaled (tilted) transfer kernel
 Tb(σ, τ ) :=
-3
 
 S(σ, τ )
 .
@@ -223,7 +230,7 @@ S(σ, τ )
 
 (5)
 
-+1
++1
 For a time depth N ∈ N and a path ⃗σ = (σ (0) , . . . , σ (N ) ) ∈ ΣN
 on the slab ΛL,N =
 L
@@ -288,11 +295,11 @@ standard Euclidean inner product ⟨u, v⟩ℓ2 := σ∈ΣL uσ vσ and define t
 form:
 X uσ vσ
 X
-uσ Kβ,L (σ, τ ) vτ .
-(9)
 ⟨u, v⟩site :=
 ,
 ⟨u, v⟩bond :=
+uσ Kβ,L (σ, τ ) vτ .
+(9)
 wγ,L (σ)
 σ∈Σ
 σ,τ ∈Σ
@@ -336,14 +343,14 @@ F (σ (0) , σ (−1) , . . . , σ (−k) ) G(σ (1) , σ (2) , . . . , σ (k+1)
 
 Proposition 2.2 (Half-chain OS quotient and forced transfer operator). For every L ≥ 1,
 k ∈ N, and β, γ ∈ R:
-(i) collapsek : Ak → CΣL is surjective (taking F (σ (0) , . . . , σ (k) ) = ϕ(σ (0) )/Zk,cond (σ (0) ), where
+4
+
+(i) collapsek : Ak → CΣL is surjective (taking F (σ (0) , . . . , σ (k) ) = ϕ(σ (0) )/Zk,cond (σ (0) ), where
 Zk,cond (σ) := (collapsek 1)(σ) > 0).
 (ii) For all F, G ∈ Ak , ⟨F, G⟩OS,site = ⟨collapsek F, collapsek G⟩site ≥ 0, with null space ker(⟨·, ·⟩OS,site ) =
 ker(collapsek ); hence the OS physical quotient Ak / ker(collapsek ) is unitarily isomorphic
 to (CΣL , ⟨·, ·⟩site ).
-4
-
-(iii) For all F, G ∈ Ak , ⟨F, G⟩OS,bond = ⟨collapsek F, collapsek G⟩bond = ⟨collapsek F, TOS (collapsek G)⟩site .
+(iii) For all F, G ∈ Ak , ⟨F, G⟩OS,bond = ⟨collapsek F, collapsek G⟩bond = ⟨collapsek F, TOS (collapsek G)⟩site .
 (iv) TOS = Dw Kβ is the unique linear operator on CΣL satisfying ⟨u, TOS v⟩site = ⟨u, v⟩bond for
 all u, v, and TOS is self-adjoint with respect to ⟨·, ·⟩site at every β ∈ R.
 Proof. In the site-reflected path weight Ww,β (σ (−k) , . . . , σ (k) ), the central slice weight w(σ (0) )
@@ -368,14 +375,6 @@ exclusively this single map (preserving the real subspace RΣL ), eliminating th
 Theorem 2.3 (Unitary conjugation and exact spectral transfer; Lean Thms 4, 6, 7). For
 every L ≥ 1 and β, γ ∈ R, Qw : (CΣL , ⟨·, ·⟩ℓ2 ) → (CΣL , ⟨·, ·⟩site ) is a unitary isomorphism (and
 an orthogonal isometry on RΣL ):
-⟨Qw u, Qw v⟩site = ⟨u, v⟩ℓ2 ,
-
-TOS (Qw u) = Qw (Su),
-
-n
-TOS
-(Qw u) = Qw (S n u)
-
 (∀n ∈ N).
 (11)
 Σ
@@ -389,13 +388,21 @@ Proof. Per configuration σ ∈ ΣL ,
 = uσ vσ , yielding ⟨Qw u, Qw v⟩site = ⟨u, v⟩ℓ2 .
 w(σ)
 For the intertwining,
+⟨Qw u, Qw v⟩site = ⟨u, v⟩ℓ2 ,
+
 (TOS Qw u)σ = w(σ)
+
+X
+
+TOS (Qw u) = Qw (Su),
+
+n
+TOS
+(Qw u) = Qw (S n u)
 
 q
 
 w(σ)Kβ (σ, τ ) w(τ ) uτ = (Qw Su)σ .
-
-X
 
 Kβ (σ, τ ) w(τ ) uτ =
 
@@ -428,7 +435,10 @@ A key objection to v1 was that theorems labelled os_reconstruction_* quantified 
 down the exact boundary.
 Theorem 2.4 (Sharp reflection-positivity dichotomy; Lean Thm 12). For every L ≥ 1 and
 γ ∈ R:
-(i) The temporal kernel Kβ,L =
+
+5
+
+(i) The temporal kernel Kβ,L =
 with multiplicity
 
 NL
@@ -446,16 +456,18 @@ L
 k for k = 0, 1, . . . , L.
 
 (ii) Bond reflection positivity (⟨F, F ⟩OS,bond ≥ 0 for all F ∈ Ak ), positivity of TOS in ⟨·, ·⟩site ,
-and positivity 0 ⪯ Tb ⪯ I (with self-adjoint OS Hamiltonian H := − log Tb ⪰ 0 when β > 0)
-hold if and only if β ≥ 0.
-5
-
-(iii) Whenever β < 0, the observable u− (σ) := σ1 ∈ RΣL satisfies
-⟨u− , Kβ,L u− ⟩ℓ2 = ⟨Qw u− , TOS Qw u− ⟩site = 2L (2 cosh β)L−1 (2 sinh β) < 0,
-
+and positivity 0 ⪯ Tb ⪯ I (with strictly positive Tb ≻ 0 and self-adjoint OS Hamiltonian
+H := − log Tb ⪰ 0 when β > 0) hold if and only if β ≥ 0.
+(iii) Whenever β < 0, the observable u− (σ) := σ1 ∈ RΣL satisfies
+−1
+L
+L−1
+⟨u− , Kβ,L u− ⟩ℓ2 = ⟨u− , TOS u− ⟩site = ⟨Q−1
+(2 sinh β) < 0,
+w u− , SQw u− ⟩ℓ2 = 2 (2 cosh β)
 (12)
-
 so bond reflection positivity fails strictly at every β < 0 and every L ≥ 1.
+
 !
 
 eβ e−β
@@ -465,10 +477,13 @@ eβ
 value eβ + e−β = 2 cosh β > 0 and (1, −1)T with eigenvalue eβ − e−β = 2 sinh β. Taking
 the L-fold tensor product gives (i). Since S = Qw Kβ,L Qw is congruent to Kβ,L by the invertible diagonal matrix Qw , Sylvester’s law of inertia implies S ⪰ 0 ⇐⇒ Kβ,L ⪰ 0 ⇐⇒
 2 sinh β ≥ 0 ⇐⇒ β ≥ 0, and by Theorem 2.3, TOS ⪰ 0 ⇐⇒ S ⪰ 0 ⇐⇒ Tb = S/λ ⪰ 0.
-Moreover ∥Tb∥op = 1 since λ is the Perron eigenvalue of the symmetric positive matrix S, so
-0 ⪯ Tb ⪯ I holds iff β ≥ 0, proving (ii). For (iii), u− = (1, −1)T ⊗ (1, 1)T ⊗ · · · ⊗ (1, 1)T
-is an eigenvector of Kβ,L with eigenvalue (2 cosh β)L−1 (2 sinh β) and squared norm 2L , giving (12) (machine-checked for L = 1 in Lean Theorem bondForm_beta_neg_obstruction_L1
-and verified symbolically for L = 1, 2, 3 in Suite 2 of exact_verify.py).
+Moreover ∥Tb∥op = 1 since λ is the Perron eigenvalue of the symmetric positive matrix S,
+so 0 ⪯ Tb ⪯ I holds iff β ≥ 0; when β > 0, all eigenvalues (2 cosh β)L−k (2 sinh β)k of Kβ,L
+are strictly positive, so S ≻ 0 and Tb ≻ 0, licensing H := − log Tb ⪰ 0 and proving (ii).
+For (iii), u− = (1, −1)T ⊗ (1, 1)T ⊗ · · · ⊗ (1, 1)T is an eigenvector of Kβ,L with eigenvalue
+(2 cosh β)L−1 (2 sinh β) and squared norm 2L , giving (12) (machine-checked for L = 1 in Lean
+Theorem bondForm_beta_neg_obstruction_L1 and verified symbolically for L = 1, 2, 3 in
+Suite 2 of exact_verify.py).
 Remark 2.5 (Strict scope separation). Henceforth we distinguish clearly between: (a) the
 algebraic transfer-operator and Dobrushin-gap layer (Theorems 3.3–6.3), which depends only
 on |β|, |γ| and holds for all (β, γ) in the Dobrushin window 2 tanh |β| + 2 tanh |γ| ≤ α < 1;
@@ -497,17 +512,17 @@ EL on each slice t with coupling γ, and temporal edges {(i, t), (i, t + 1)} wit
 µ = µL,M1 ,M2 be the normalised Gibbs probability measure on {−1, +1}Λ with Hamiltonian
 P
 − {x,y}∈EΛ Jxy σx σy , where Jxy ∈ {γ, β}.
-For each site x ∈ Λ and configuration σ ∈ {−1, +1}Λ , the single-site heat-bath conditional
+6
+
+For each site x ∈ Λ and configuration σ ∈ {−1, +1}Λ , the single-site heat-bath conditional
 probability of +1 given σΛ\{x} is
 px (σ) := µ(σx = +1 | σΛ\{x} ) =
 
 1
 
-1+e
-
 =
-−2h (σ)
-x
+
+1 + e−2hx (σ)
 
 
 1
@@ -516,6 +531,12 @@ x
 
 hx (σ) :=
 
+X
+
+Jxy σy .
+
+y∼x
+
 For any function F : {−1, +1}Λ → R, define its single-site oscillation at y ∈ Λ by
 δy (F ) :=
 
@@ -523,17 +544,11 @@ max
 
 σ∈{−1,+1}Λ
 
-F (σ y,+ ) − F (σ y,− ) ,
-
-6
-
-X
-y∼x
-
-Jxy σy .
 (13)
 
-where σ y,± agrees with σ off y and has spin ±1 at y, and define the single-site heat-bath
+F (σ y,+ ) − F (σ y,− ) ,
+
+where σ y,± agrees with σ off y and has spin ±1 at y, and define the single-site heat-bath
 resampling operator
 (Γx F )(σ) := px (σ) F (σ x,+ ) + (1 − px (σ)) F (σ x,− ).
 Lemma 3.1 (Exact Dobrushin matrix and two-line oscillation contraction; Lean Thm 28).
@@ -562,9 +577,9 @@ P
 z∼x, z̸=y Jxz σz ; then |hx (σ) − hx (σ )| = 2|Jxy | and
 |px (σ)−px (σ ′ )| =
 
-sinh(2|Jxy |)
-sinh(2|Jxy |)
 1
+sinh(2|Jxy |)
+sinh(2|Jxy |)
 tanh(h+Jxy )−tanh(h−Jxy ) =
 ≤
 = tanh |Jxy | = Cx
@@ -589,26 +604,27 @@ Theorem dobrushin_single_site_osc_bound). Part (iii) follows immediately from sy
 
 Partial-sweep Glauber convergence and sharp temporal decay
 
-Fix N ≥ 1 and partition Λ = U ⊔ B, where B := {1, . . . , L} × {N } is slice N and U := Λ \ B
+For a slice observable f : ΣL → R, write δi (f ) := maxσ∈ΣL |f (σ i,+ )−f (σ i,− )| (1 ≤ i ≤ L) for its
+slice-level single-site oscillation and osc(ϕ) := maxτ,τ ′ ∈ΣL |ϕ(τ ) − ϕ(τ ′ )| for the total oscillation
+of ϕ : ΣL → R. Fix N ≥ 1 and partition Λ = U ⊔B, where B := {1, . . . , L}×{N } is slice N and
 P
-is nonempty. Define the partial random-scan Glauber operator GU := |U1 | x∈U Γx . For any
-slice observable f : ΣL → R, set F0 (σ) := f (σ (0) ) and Fk+1 := GU Fk (k ∈ N).
-Lemma 3.2 (Weighted Dobrushin covariance decay on finite slabs). Suppose 2 tanh |β| +
+U := Λ\B is nonempty. Define the partial random-scan Glauber operator GU := |U1 | x∈U Γx .
+For any slice observable f : ΣL → R, set F0 (σ) := f (σ (0) ) and Fk+1 := GU Fk (k ∈ N).
+7
+
+Lemma 3.2 (Weighted Dobrushin covariance decay on finite slabs). Suppose 2 tanh |β| +
 2 tanh |γ| ≤ α < 1, and let κ > 0 be any rate such that
 θ := 2 tanh |γ| + 2 tanh |β| eκ < 1.
 
 (15)
 
 Then for every L ≥ 1, every M1 , M2 ≥ 0, every N ≥ 1, and all observables f, g : ΣL → R,
-CovµL,M1 ,M2 f (σ
+CovµL,M1 ,M2 f (σ (0) ), g(σ (N ) )
+(k)
 
-(0)
+
 
-), g(σ
-
-)
-
-(N ) 
+≤
 
 L
 X
@@ -616,15 +632,10 @@ L
 θ
 ∥g∥∞
 δi (f ) e−κN .
-≤
 1−θ
 i=1
 
-7
-
 (16)
-
-(k)
 
 (k)
 
@@ -697,13 +708,13 @@ m=0
 ∞
 L
 ∞
-m
 k
+m
 Passing to K → ∞ gives δ(j,N ) (ϕ) ≤ L
+k=1 (C )(i,0),(j,N ) ,
 i=1 δi (f )
 m=0 (CU U CU B )(i,0),(j,N ) ≤
 i=1 δi (f )
-k=1 (C )(i,0),(j,N ) ,
 since 0 ≤ CU U , CU B ≤ C entrywise.
 Now weight each site x = (i, t) ∈ Λ by h(x) := eκ|t| . Every spatial neighbor has
 |t(y)| = |t(x)|, and every temporal neighbor has |t(y)| ≤ |t(x)| + 1, so (Ch)(x) ≤ (2 tanh |γ| +
@@ -717,11 +728,11 @@ X
 X
 X
 θ
-.
 (C k )(i,0),(j,N ) ≤
 (C k h)(i, 0) ≤
 θk =
 eκN
+.
 1
 −
 θ
@@ -742,7 +753,10 @@ P
 Summing δ(j,N ) (ϕ) over j = 1, . . . , L gives osc(ϕ) ≤ 1−θ
 ( L
 i=1 δi (f ))e
-Eµ [ϕ(σ (N ) )] = Eµ [f (σ (0) )], we have |ϕ(τ ) − Eµ [ϕ]| ≤ osc(ϕ) for every τ ∈ ΣL , and
+(N
+)
+(0)
+Eµ [ϕ(σ )] = Eµ [f (σ )], we have |ϕ(τ ) − Eµ [ϕ]| ≤ osc(ϕ) for every τ ∈ ΣL , and
 
 P
 
@@ -765,7 +779,10 @@ At any fixed L ≥ 1, the symmetric matrix Sβ,γ,L has strictly positive entrie
 Frobenius theorem it has a unique largest eigenvalue λL > 0 (simple, with |µ| < λL for every
 other eigenvalue µ) and a unique unit eigenvector ΩL ∈ RΣL with strictly positive entries
 ΩL (σ) > 0 and ∥ΩL ∥2 = 1. Thus TbL = Sβ,γ,L /λL satisfies TbL ΩL = ΩL and TbLT = TbL .
-Theorem 3.3 (Self-contained sharp volume-uniform spectral gap; Lean Thm 29). Let β, γ ∈ R
+
+8
+
+Theorem 3.3 (Self-contained sharp volume-uniform spectral gap; Lean Thm 29). Let β, γ ∈ R
 and α ∈ (0, 1) satisfy 2 tanh |β| + 2 tanh |γ| ≤ α < 1. Define
 r∗ (β, γ) :=
 
@@ -783,7 +800,82 @@ TbL − |ΩL ⟩⟨ΩL | op ≤ r∗ (β, γ) ≤ α < 1.
 
 In particular, with m∗ (β, γ) := − log r∗ (β, γ) ≥ − log α > 0 (and m∗ = +∞ when β = 0), one
 single mass lower bound m∗ > 0 governs every spatial extent L ≥ 1.
-8
+Proof. The algebraic inequalities 0 ≤ r∗ (β, γ) ≤ α < 1 and r∗ < α for γ ̸= 0 follow from
+2 tanh |β| ≤ α−2 tanh |γ| ≤ α(1−2 tanh |γ|) (machine-checked in Lean Theorem dobrushin_sharp_rate_le_alpha).
+If β = 0, then K0,L (σ, τ ) ≡ 1, so S0,γ,L = |sγ,L ⟩⟨sγ,L | has rank 1, TbL = |ΩL ⟩⟨ΩL |, and
+∥TbL − |ΩL ⟩⟨ΩL |∥op = 0 = r∗ (0, γ).
+Now assume β ̸= 0, fix L ≥ 1, and set S⊥ := TbL − |ΩL ⟩⟨ΩL |. Because S⊥ is real symmetric,
+∥S⊥ ∥op = |µ∗ | for some eigenvalue µ∗ of S⊥ with unit eigenvector v ∈ Ω⊥
+L (∥v∥2 = 1, ⟨ΩL , v⟩ =
+0). Because ΩL (σ) > 0 everywhere on the finite set ΣL , we may define f (σ) := v(σ)/ΩL (σ).
+Applying Theorem 6.3 below (which at fixed L uses only the finite-L Perron–Frobenius gap
+ρL < 1) to (f, f ), (f, 1), and (1, f )—using PL 1 = 1 and πL -invariance EπL [PL f ] = EπL [f ]—
+yields, for every N ≥ 1,
+lim
+
+N
+CovµL,M1 ,M2 f (σ (0) ), f (σ (N ) ) = ⟨UΩL f, TbLN UΩL f ⟩ − ⟨ΩL , UΩL f ⟩2 = ⟨v, S⊥
+v⟩,
+
+
+
+M1 ,M2 →∞
+
+where (UΩL f )σ := ΩL (σ)f (σ) = v(σ). Fix any θ ∈ (2 tanh |β| + 2 tanh |γ|, 1) and choose
+2 tanh |β|
+κ(θ) > 0 so that 2 tanh |γ| + 2 tanh |β| eκ(θ) = θ, i.e. e−κ(θ) = θ−2
+tanh |γ| . Passing to M1 , M2 →
+∞ in Lemma 3.2 and setting N = 2k (k ≥ 1) gives
+2k
+2k
+∥S⊥ ∥2k
+= ⟨v, S⊥
+v⟩ ≤ C(L, v, θ) e−κ(θ)(2k) ,
+op = |µ∗ |
+
+C(L, v, θ) :=
+
+L
+X
+θ
+∥f ∥∞
+δi (f ) < ∞.
+1−θ
+i=1
+
+Since v ∈ Ω⊥
+L has ∥v∥2 = 1 and ΩL > 0, f = v/ΩL is nonconstant so C(L, v, θ) > 0 (and if
+µ∗ = 0 the bound is trivial); taking (2k)-th roots and letting k → ∞ sends C(L, v, θ)1/(2k) → 1,
+2 tanh |β|
+yielding ∥S⊥ ∥op ≤ e−κ(θ) = θ−2
+tanh |γ| . Letting θ ↑ 1 yields (18).
+
+4
+
+Exact Gibbs Identification, Mixed Clustering, and Six-Term
+Bound
+
+The connection between raw Gibbs sums and powers of Tb consists of exact algebraic identities
+valid for all β, γ ∈ R and all λ ̸= 0, prior to invoking any spectral bound.
+Theorem 4.1 (Exact Gibbs path-sum, partition, and bulk-slab identities; Lean Thms 8–11).
+For every L ≥ 1, β, γ ∈ R, λ ̸= 0, N, M1 , M2 ∈ N, and real observables A, B, f, g : ΣL → R,
+with qA := Qw A, qB := Qw B, q1 := Qw 1, and (Mf u)σ := f (σ)uσ :
+SN (A, B) = λN ⟨qA , TbN qB ⟩ℓ2 ,
+
+(19)
+
+ZN = λ ⟨q1 , T q1 ⟩ℓ2 ,
+
+(20)
+
+N
+
+bN
+
+bulkGibbsSum(M1 , N, M2 ; f, g) = λM1 +N +M2 ⟨TbM1 q1 , Mf TbN Mg TbM2 q1 ⟩ℓ2 .
+9
+
+(21)
 
 (a) Dobrushin Window vs.\ OS Positivity (β ≥ 0)
 OS RP + Uniform Gap
@@ -863,90 +955,6 @@ subleading eigenvalue ratios |λ2 /λ1 | (L = 1, 2, 4, 6) lie well below our sha
 2 tanh β
 bound r∗ = 1−2
 tanh β , which strictly improves upon the naive Dobrushin ceiling α = 4 tanh β.
-
-Proof. The algebraic inequalities 0 ≤ r∗ (β, γ) ≤ α < 1 and r∗ < α for γ ̸= 0 follow from
-2 tanh |β| ≤ α−2 tanh |γ| ≤ α(1−2 tanh |γ|) (machine-checked in Lean Theorem dobrushin_sharp_rate_le_al
-If β = 0, then K0,L (σ, τ ) ≡ 1, so S0,γ,L = |sγ,L ⟩⟨sγ,L | has rank 1, TbL = |ΩL ⟩⟨ΩL |, and
-∥TbL − |ΩL ⟩⟨ΩL |∥op = 0 = r∗ (0, γ).
-Now assume β ̸= 0, fix L ≥ 1, and set S⊥ := TbL − |ΩL ⟩⟨ΩL |. Because S⊥ is real symmetric,
-∥S⊥ ∥op = |µ∗ | for some eigenvalue µ∗ of S⊥ with unit eigenvector v ∈ Ω⊥
-L (∥v∥2 = 1, ⟨ΩL , v⟩ =
-0). Because ΩL (σ) > 0 everywhere on the finite set ΣL , we may define f (σ) := v(σ)/ΩL (σ).
-By Theorem 6.3 below (which at fixed L uses only the finite-L Perron–Frobenius gap ρL < 1),
-for every N ≥ 1,
-lim
-
-M1 ,M2 →∞
-
-N
-CovµL,M1 ,M2 f (σ (0) ), f (σ (N ) ) = ⟨UΩL f, TbLN UΩL f ⟩ − ⟨ΩL , UΩL f ⟩2 = ⟨v, S⊥
-v⟩,
-
-
-
-where (UΩL f )σ := ΩL (σ)f (σ) = v(σ). Fix any θ ∈ (2 tanh |β| + 2 tanh |γ|, 1) and choose
-2 tanh |β|
-κ(θ) > 0 so that 2 tanh |γ| + 2 tanh |β| eκ(θ) = θ, i.e. e−κ(θ) = θ−2
-tanh |γ| . Passing to M1 , M2 →
-∞ in Lemma 3.2 and setting N = 2k (k ≥ 1) gives
-2k
-2k
-∥S⊥ ∥2k
-= ⟨v, S⊥
-v⟩ ≤ C(L, v, θ) e−κ(θ)(2k) ,
-op = |µ∗ |
-
-C(L, v, θ) :=
-
-L
-X
-θ
-∥f ∥∞
-δi (f ) < ∞.
-1−θ
-i=1
-
-Taking (2k)-th roots and letting k → ∞ kills C(L, v, θ)1/(2k) → 1, yielding ∥S⊥ ∥op ≤ e−κ(θ) =
-2 tanh |β|
-θ−2 tanh |γ| . Letting θ ↑ 1 yields (18).
-
-4
-
-Exact Gibbs Identification, Mixed Clustering, and Six-Term
-Bound
-
-The connection between raw Gibbs sums and powers of Tb consists of exact algebraic identities
-valid for all β, γ ∈ R and all λ ̸= 0, prior to invoking any spectral bound.
-
-9
-
-Theorem 4.1 (Exact Gibbs path-sum, partition, and bulk-slab identities; Lean Thms 8–11).
-For every L ≥ 1, β, γ ∈ R, λ ̸= 0, N, M1 , M2 ∈ N, and real observables A, B, f, g : ΣL → R,
-with qA := Qw A, qB := Qw B, q1 := Qw 1, and (Mf u)σ := f (σ)uσ :
-SN (A, B) = λN ⟨qA , TbN qB ⟩ℓ2 ,
-
-(19)
-
-ZN = λN ⟨q1 , TbN q1 ⟩ℓ2 ,
-bulkGibbsSum(M1 , N, M2 ; f, g) = λ
-
-M1 +N +M2
-
-b M1
-
-⟨T
-
-(20)
-bN
-
-b M2
-
-q 1 , M f T Mg T
-
-q1 ⟩ℓ2 .
-
-(21)
-
 Proof. Define recursively V0 (B)(σ) := w(σ)B(σ) and VN +1 (B)(σ) := w(σ) τ Kβ (σ, τ )VN (B)(τ ),
 so SN (A, B) = ⟨A, VN (B)⟩ℓ2 . Induction on N shows VN (B) = Qw (S N Qw B) = λN Qw (TbN Qw B),
 whence ⟨A, VN (B)⟩ = λN ⟨Qw A, TbN Qw B⟩, giving (19) and (20). For (21), splitting the
@@ -987,9 +995,11 @@ N ∈ N,
 ZN SN (A, B) − SN (A, 1)SN (1, B) ≤ λ2N
 L 6 ∥qA ∥2 ∥qB ∥2 ∥q1 ∥2 r∗ .
 
+10
+
 (24)
 
-Proof. Part (i) follows by induction on n using T Ω = Ω and T T = T , plus Pythagoras
+Proof. Part (i) follows by induction on n using T Ω = Ω and T T = T , plus Pythagoras
 n v ⟩ holds for all n ≥ 0 (including
 ∥v⊥ ∥2 ≤ ∥v∥2 . For (ii), ⟨u, T n v⟩ − ⟨Ω, u⟩⟨Ω, v⟩ = ⟨u⊥ , S⊥
 ⊥
@@ -1001,9 +1011,7 @@ via (22), Cauchy–Schwarz (|a| ≤ ∥qA ∥2 , etc.), and rN ≤ 1 yields (23)
 L
 via Theorem 4.1 gives (24). All steps are machine-checked in Lean Theorems 13–17.
 
-10
-
-5
+5
 
 Positive-Cone Denominator Floors, Normalised Gibbs Clustering, and Limit State
 
@@ -1042,10 +1050,11 @@ SN (A, B) SN (A, 1) SN (1, B)
 −
 ≤
 r∗ (β, γ)N
+2
 ZN
 ZN
 ZN
-fL2
+fL
 
 (∀N ∈ N). (26)
 
@@ -1076,10 +1085,12 @@ N
 bN
 so ZN = λN
 L ⟨q1 , TL q1 ⟩ ≥ λL fL > 0, and dividing (24) by ZN ≥ λL fL cancels λL and
-yields (26). For (iv), ⟨A⟩N,B = ⟨qA , TbLN qB ⟩/⟨q1 , TbLN qB ⟩ with denominator ≥ dL,B > 0, and the
+11
+
+yields (26). For (iv), ⟨A⟩N,B = ⟨qA , TbLN qB ⟩/⟨q1 , TbLN qB ⟩ with denominator ≥ dL,B > 0, and the
 algebraic identity
-num a
 c(num − ab) − a(den − cb)
+num a
 − =
 den
 c
@@ -1093,9 +1104,8 @@ P
 through ∥q1 ∥22 = σ wγ,L (σ) and the cone floor fL (which can grow/shrink exponentially in L).
 Removing this L-dependence requires switching to the stationary ground-state normalisation
 constructed next.
-11
 
-6
+6
 
 Doob h-Transform Markov Chain, Extent-Free Clustering,
 and Bulk Gibbs Limit
@@ -1162,7 +1172,10 @@ P
 
 Finally, we close v1’s unproved bulk-Gibbs identification (Remark 10.5 of v1) with an
 explicit quantitative convergence theorem.
-Theorem 6.3 (Doubly-extended bulk Gibbs convergence to EπL [f PLN g]; Lean Thm 27). Fix
+
+12
+
+Theorem 6.3 (Doubly-extended bulk Gibbs convergence to EπL [f PLN g]; Lean Thm 27). Fix
 L ≥ 1 and N ∈ N, let ρL := ∥TbL − |ΩL ⟩⟨ΩL |∥op < 1 (so ρL ≤ r∗ (β, γ) in the Dobrushin
 window), let fL := (minσ q1 (σ)/ΩL (σ))2 > 0 be the cone floor of Theorem 5.1(ii), and let
 f, g : ΣL → R satisfy |f | ≤ Kf , |g| ≤ Kg . Then for all slab extensions M1 , M2 ∈ N, the
@@ -1179,10 +1192,10 @@ satisfies the explicit quantitative bound
 
 Kf Kg ∥q1 ∥22  M1
 M1 +M2
-2
 1 +N +M2
-+ρM
+2
 .
++ρM
 ρL +ρM
 L
 L +ρL
@@ -1201,7 +1214,103 @@ EµL,M1 ,M2 f (σ (0) ) g(σ (N ) ) −EπL [f ·PLN g] ≤
 
 
 
-12
+1 +N +M2
+cancels between numerator Num := ⟨TbLM1 q1 , Mf TbLN Mg TbLM2 q1 ⟩
+Proof. By Theorem 4.1, λM
+L
+M1 ⊥
+q1 ,
+and denominator Den := ⟨q1 , TbLM1 +N +M2 q1 ⟩ ≥ fL > 0. Set a := ⟨ΩL , q1 ⟩, e1 := S⊥
+Mk
+M2 ⊥
+N
+N
+b
+b
+e2 := S⊥ q1 , and E := EπL [f PL g] = ⟨UΩL f, TL UΩL g⟩. Substituting TL q1 = aΩL + ek
+(k = 1, 2) gives
+
+Num − a2 E = a⟨Mf e1 , TbLN UΩL g⟩ + a⟨UΩL f, TbLN Mg e2 ⟩ + ⟨Mf e1 , TbLN Mg e2 ⟩.
+k
+Using |a| ≤ ∥q1 ∥2 , ∥ek ∥2 ≤ ∥q1 ∥2 ρM
+L , ∥Mf e1 ∥2 ≤ Kf ∥e1 ∥2 , ∥Mg e2 ∥2 ≤ Kg ∥e2 ∥2 , ∥UΩL f ∥2 ≤
+Kf , ∥UΩL g∥2 ≤ Kg , and contraction ∥TbLN ∥op ≤ 1 (Theorem 4.3(i)), we obtain
+
+M2
+M1 +M2
+1
+|Num−a2 E| ≤ Kf Kg ∥q1 ∥22 (ρM
+),
+L +ρL +ρL
+
+1 +N +M2
+|Den−a2 | ≤ ∥q1 ∥22 ρM
+,
+L
+
+|E| ≤ Kf Kg .
+
+Writing Num/Den − E = (Num − a2 E) − (Den − a2 )E /Den and dividing by Den ≥ fL
+yields (31) (machine-checked in Lean Theorem bulk_gibbs_stationary_limit_bound and
+verified exactly in Suite 5 of exact_verify.py; see Figure 2(b)).
+
+
+7
+
+Non-Vacuity, Exact Verification, and Formalization Boundary
+
+7.1
+
+Decimal-free interacting non-vacuity witness
+
+Proposition 7.1 (Interacting non-vacuity and sharp rational ceilings; Lean Thm 30). At the
+interacting ferromagnetic point β = γ = 1/10 (where bond reflection positivity holds strictly
+by Theorem 2.4):
+(i) Using 1 + x ≤ ex at x = −1/5 yields 4/5 ≤ e−1/5 , hence e1/5 ≤ 5/4, and therefore
+0 < tanh(1/10) = 1 −
+
+2
+e1/5 + 1
+
+≤1−
+
+2
+1
+= .
+5/4 + 1
+9
+
+(ii) Consequently 2 tanh |β| + 2 tanh |γ| ≤ 4/9 < 1/2 =: α < 1, so the Dobrushin window is
+non-empty at an interacting point.
+(iii) The sharp volume-uniform spectral rate and susceptibility ceiling satisfy the decimal-free
+rational bounds
+0 < r∗ (1/10, 1/10) =
+
+2 tanh(1/10)
+2
+1
+≤ < ,
+1 − 2 tanh(1/10)
+7
+2
+
+7
+
+m∗ (1/10, 1/10) ≥ log
+
+2
+
+≈ 1.25276,
+
+improving the certified mass lower bound by 80.7% over the naive α = 1/2 rate (log 2 ≈
+0.69315).
+13
+
+1
+7
+≤
+1 − r∗
+5
 
 (b) Doubly-Extended Bulk Gibbs → Stationary Limit (L = 2)
 
@@ -1288,72 +1397,7 @@ whereas the positive-cone floor c2 (green dash-dot) bounds ⟨v, TbN v⟩ unifor
 all N . (b) At eβ = 11/10, eγ = 441/400 (L = 2, N = 1, f = σ1 , g = σ2 ), the doubly-extended
 bulk Gibbs expectation converges exponentially to Eπ [f P N g] strictly inside Theorem 6.3’s
 certified envelope (r∗ = 4962734/21033233).
-1 +N +M2
-Proof. By Theorem 4.1, λM
-cancels between numerator Num := ⟨TbLM1 q1 , Mf TbLN Mg TbLM2 q1 ⟩
-L
-M
-+N
-M1 ⊥
-and denominator Den := ⟨q1 , TbL 1 +M2 q1 ⟩ ≥ fL > 0. Set a := ⟨ΩL , q1 ⟩, e1 := S⊥
-q1 ,
-M2 ⊥
-e2 := S⊥
-q1 , and E := EπL [f PLN g] = ⟨UΩL f, TbLN UΩL g⟩. Substituting TbLMk q1 = aΩL + ek
-(k = 1, 2) gives
-
-Num − a2 E = a⟨Mf e1 , TbLN UΩL g⟩ + a⟨UΩL f, TbLN Mg e2 ⟩ + ⟨Mf e1 , TbLN Mg e2 ⟩.
-k
-Using |a| ≤ ∥q1 ∥2 , ∥ek ∥2 ≤ ∥q1 ∥2 ρM
-L , ∥Mf e1 ∥2 ≤ Kf ∥e1 ∥2 , ∥Mg e2 ∥2 ≤ Kg ∥e2 ∥2 , ∥UΩL f ∥2 ≤
-Kf , ∥UΩL g∥2 ≤ Kg , and contraction ∥TbLN ∥op ≤ 1 (Theorem 4.3(i)), we obtain
-
-M2
-M1 +M2
-1
-|Num−a2 E| ≤ Kf Kg ∥q1 ∥22 (ρM
-),
-L +ρL +ρL
-
-1 +N +M2
-|Den−a2 | ≤ ∥q1 ∥22 ρM
-,
-L
-
-|E| ≤ Kf Kg .
-
-Writing Num/Den − E = (Num − a2 E) − (Den − a2 )E /Den and dividing by Den ≥ fL
-yields (31) (machine-checked in Lean Theorem bulk_gibbs_stationary_limit_bound and
-verified exactly in Suite 5 of exact_verify.py; see Figure 2(b)).
-
-
-7
-
-Non-Vacuity, Exact Verification, and Formalization Boundary
-
-7.1
-
-Decimal-free interacting non-vacuity witness
-
-Proposition 7.1 (Interacting non-vacuity and sharp rational ceilings; Lean Thm 30). At the
-interacting ferromagnetic point β = γ = 1/10 (where bond reflection positivity holds strictly
-by Theorem 2.4):
-(i) Using 1 + x ≤ ex at x = −1/5 yields 4/5 ≤ e−1/5 , hence e1/5 ≤ 5/4, and therefore
-0 < tanh(1/10) = 1 −
-
-2
-e1/5 + 1
-13
-
-≤1−
-
-2
-1
-= .
-5/4 + 1
-9
-
-Table 2: Exact Dobrushin parameters and finite-L spectral contraction rates certified in Suite 3
+Table 2: Exact Dobrushin parameters and finite-L spectral contraction rates certified in Suite 3
 of src/exact_verify.py (exact rational values in data/verification_certificates.json;
 5-digit decimals shown for display).
 (eβ , eγ )
@@ -1444,7 +1488,32 @@ tanh(1/10) ≤ 1/9
 
 Test point
 
-Table 3: Exact reflection-positivity Rayleigh quotients ⟨u− , Kβ,L u− ⟩ and smallest eigenvalues
+Proof. Part (i) is elementary real convexity of exp; parts (ii)–(iii) follow from the rational arithmetic inequalities machine-checked in Lean Theorem nonvacuity_interacting_rational_witness
+and verified symbolically in Suite 6 of exact_verify.py.
+
+7.2
+
+Exact zero-float verification tables
+
+√
+Tables 2 and 3 summarize the exact rational and real quadratic-field Q( D) certificates generated by src/exact_verify.py (audited zero-float by src/ast_zero_float_audit.py, 7/7
+pytest -W error passing in 5.04 s). Using rational exponential parameters x = eβ ∈ Q>0
+and y = eγ = s2y ∈ Q>0 makes every entry of wγ,L , sγ,L , Kβ,L , TOS , and S purely rational,
+placing the exact L = 2 Perron eigenvalue
+√ λ2 , unnormalized Perron vector, Doob kernel P ,
+cone floor fL , and bulk error inside Q( D) with zero floating-point approximation and zero
+nested radicals.
+
+7.3
+
+Explicit Lean 4.36.0 formalization boundary
+
+To make independent inspection unambiguous, Table 4 records the exact boundary between
+statements proved directly inside the standalone zero-Mathlib Lean 4.36.0 kernel (lean/IsingSliceOSGap.lean
+
+14
+
+Table 3: Exact reflection-positivity Rayleigh quotients ⟨u− , Kβ,L u− ⟩ and smallest eigenvalues
 of Kβ,L verified symbolically in Suite 2 of src/exact_verify.py for u− (σ) = σ1 .
 L
 
@@ -1482,64 +1551,7 @@ m = 2L
 −4641/12100
 −1025661/1331000
 
-(ii) Consequently 2 tanh |β| + 2 tanh |γ| ≤ 4/9 < 1/2 =: α < 1, so the Dobrushin window is
-non-empty at an interacting point.
-(iii) The sharp volume-uniform spectral rate and susceptibility ceiling satisfy the decimal-free
-rational bounds
-0 < r∗ (1/10, 1/10) =
-
-2
-1
-2 tanh(1/10)
-≤ < ,
-1 − 2 tanh(1/10)
-7
-2
-
-7
-
-m∗ (1/10, 1/10) ≥ log
-
-2
-
-≈ 1.25276,
-
-1
-7
-≤
-1 − r∗
-5
-
-improving the certified mass lower bound by 80.7% over the naive α = 1/2 rate (log 2 ≈
-0.69315).
-Proof. Part (i) is elementary real convexity of exp; parts (ii)–(iii) follow from the rational arithmetic inequalities machine-checked in Lean Theorem nonvacuity_interacting_rational_witness
-and verified symbolically in Suite 6 of exact_verify.py.
-
-7.2
-
-Exact zero-float verification tables
-
-√
-Tables 2 and 3 summarize the exact rational and real quadratic-field Q( D) certificates generated by src/exact_verify.py (audited zero-float by src/ast_zero_float_audit.py, 7/7
-pytest -W error passing in 5.04 s). Using rational exponential parameters x = eβ ∈ Q>0
-and y = eγ = s2y ∈ Q>0 makes every entry of wγ,L , sγ,L , Kβ,L , TOS , and S purely rational,
-placing the exact L = 2 Perron eigenvalue
-√ λ2 , unnormalized Perron vector, Doob kernel P ,
-cone floor fL , and bulk error inside Q( D) with zero floating-point approximation and zero
-nested radicals.
-
-7.3
-
-Explicit Lean 4.36.0 formalization boundary
-
-To make independent inspection unambiguous, Table 4 records the exact boundary between
-statements proved directly inside the standalone zero-Mathlib Lean 4.36.0 kernel (lean/IsingSliceOSGap.lean
-importing only Init.Grind.Ring and Init.Grind.Ordered) and real-analytic facts proved
-in prose in Sections 2–7 and cross-checked symbolically in Python/SymPy.
-
-14
-
-Table 4: Exact formalization boundary between the standalone zero-Mathlib Lean 4.36.0 kernel (30 audited theorems, 0 sorry, 0 native_decide) and complete prose/SymPy verification.
+Table 4: Exact formalization boundary between the standalone zero-Mathlib Lean 4.36.0 kernel (30 audited theorems, 0 sorry, 0 native_decide) and complete prose/SymPy verification.
 Component
 
 What is proved
@@ -1593,12 +1605,8 @@ Suite 6
 
 γ
 
-Real transcendental
-Perron–Frobenius,
-
-8
-
-functions,
+Real transcendental functions &
+Perron–Frobenius
 
 2/7, susc. ≤ 7/5 (Thms 28–30).
 ex , tanh x, log x, 1 + x ≤ ex , Perron–Frobenius existence of (λL , ΩL ), L-fold tensor spectrum of Kβ,L ,
@@ -1607,6 +1615,11 @@ limit K → ∞, and 2k-th root spectral radius limit.
 
 Complete prose (Secs. 2–
 7) + SymPy Suite 2–6
+
+importing only Init.Grind.Ring and Init.Grind.Ordered) and real-analytic facts proved
+in prose in Sections 2–7 and cross-checked symbolically in Python/SymPy.
+
+8
 
 Explicit Non-Claims and Limitations
 
@@ -1623,7 +1636,9 @@ observables B > 0 at fixed L; signed terminations and spatial boundary-condition
 • No continuum limit, Wightman theory, or Yang–Mills implication. The lattice
 spacing never appears, no analytic continuation or relativistic spectrum condition is derived, and no claim is made for non-Abelian gauge theories or the Clay Yang–Mills mass
 gap problem.
-• Sufficient, not optimal, parameter window. The Dobrushin condition 2 tanh |β| +
+15
+
+• Sufficient, not optimal, parameter window. The Dobrushin condition 2 tanh |β| +
 2 tanh |γ| < 1 is strictly smaller than the exact Onsager high-temperature phase sinh(2|β|) sinh(2|γ|) <
 1 of the 2D Ising model.
 
@@ -1633,10 +1648,8 @@ Verbatim Lean 4.36.0 Definitions, 30 Theorem Signatures,
 and Reproduction
 
 The standalone Lean 4.36.0 project in the companion repository (https://github.com/
-lluiseriksson/ising-slice-os-gap-lean-v2, tag v1.0.0) compiles with zero Mathlib dependencies using leanprover/lean4:v4.36.0:
-15
-
-cd lean
+lluiseriksson/ising-slice-os-gap-lean-v2, tag v1.0.1) compiles with zero Mathlib dependencies using leanprover/lean4:v4.36.0:
+cd lean
 lean -DwarningAsError=true -o IsingSliceOSGap.olean IsingSliceOSGap.lean
 LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
 cd ..
@@ -1683,151 +1696,281 @@ def stationaryMeasure {m : Nat} (Omega : Vec F m) : Vec F m := fun i => Omega i 
 def dressVac {m : Nat} (Omega f : Vec F m) : Vec F m := fun i => Omega i * f i
 def expPi {m : Nat} (Omega f : Vec F m) : F := dot (stationaryMeasure Omega) f
 
-All 30 audited theorem signatures (lean/IsingSliceOSGap.lean). Repeated hypothesis binders (such as (hgap) and (hK)) are abbreviated in Theorems 15–27 for typographical
-conciseness; the unedited machine-checked declarations live verbatim in lean/IsingSliceOSGap.lean.
--- 1. finSum_cauchy_schwarz
-theorem finSum_cauchy_schwarz {m : Nat} (u v : Vec F m) : dot u v * dot u v <= dot u u * dot v v
--- 2. abs_dot_le_of_norm_bounds
-theorem abs_dot_le_of_norm_bounds {m : Nat} {u v : Vec F m} {nu nv : F} (hnu : 0 <= nu) (hnv : 0 <=
-nv) (hu : dot u u <= nu * nu) (hv : dot v v <= nv * nv) : fabs (dot u v) <= nu * nv
--- 3. pythagoras_orth_decomp
-theorem pythagoras_orth_decomp {m : Nat} {Omega v : Vec F m} (hO : dot Omega Omega = 1) : dot Omega
-(orthProj Omega v) = 0 /\ dot v v = dot (orthProj Omega v) (orthProj Omega v) + dot Omega v *
-dot Omega v /\ dot (orthProj Omega v) (orthProj Omega v) <= dot v v
--- 4. siteForm_qEmbed
-theorem siteForm_qEmbed {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (u v : Vec F m) :
-siteForm sw (qEmbed sw u) (qEmbed sw v) = dot u v
--- 5. transferOp_unique_and_selfAdjoint
-theorem transferOp_unique_and_selfAdjoint {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (K :
-Mat F m) (u v : Vec F m) : siteForm sw u (matVec (transferOp sw K) v) = bondForm K u v /\
-
+All 30 audited theorem signatures (lean/IsingSliceOSGap.lean). Every declaration
+below is extracted verbatim from lean/IsingSliceOSGap.lean (with Unicode operators ∀, ≤
+, ≥, ̸=, ∧, →, Ω rendered in standard ASCII Lean 4 syntax forall,<=,>=,!=,/\,->,Omega for
+LATEX listings):
 16
 
-((forall i j, K i j = K j i) -> siteForm sw (matVec (transferOp sw K) u) v = siteForm sw u
-(matVec (transferOp sw K) v))
--- 6. transferOp_qEmbed
-theorem transferOp_qEmbed {m : Nat} (sw : Vec F m) (K : Mat F m) (u : Vec F m) : matVec (transferOp
-sw K) (qEmbed sw u) = qEmbed sw (matVec (symKernel sw K) u)
--- 7. transferOp_iterate_qEmbed
+-- Theorem 1
+theorem finSum_cauchy_schwarz {m : Nat} (u v : Vec F m) :
+dot u v * dot u v <= dot u u * dot v v
+-- Theorem 2
+theorem abs_dot_le_of_norm_bounds {m : Nat} {u v : Vec F m} {nu nv : F}
+(hnu : (0 : F) <= nu) (hnv : (0 : F) <= nv)
+(hu : dot u u <= nu * nu) (hv : dot v v <= nv * nv) :
+fabs (dot u v) <= nu * nv
+-- Theorem 3
+theorem pythagoras_orth_decomp {m : Nat} {Omega v : Vec F m} (hOmega : dot Omega Omega = 1) :
+dot Omega (orthProj Omega v) = 0 /\
+dot v v = dot (orthProj Omega v) (orthProj Omega v) + dot Omega v * dot Omega v /\
+dot (orthProj Omega v) (orthProj Omega v) <= dot v v
+-- Theorem 4
+theorem siteForm_qEmbed {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (u v : Vec F m) :
+siteForm sw (qEmbed sw u) (qEmbed sw v) = dot u v
+-- Theorem 5
+theorem transferOp_unique_and_selfAdjoint {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0)
+(K : Mat F m) (u v : Vec F m) :
+siteForm sw u (matVec (transferOp sw K) v) = bondForm K u v /\
+((forall i j, K i j = K j i) ->
+siteForm sw (matVec (transferOp sw K) u) v = siteForm sw u (matVec (transferOp sw K) v))
+-- Theorem 6
+theorem transferOp_qEmbed {m : Nat} (sw : Vec F m) (K : Mat F m) (u : Vec F m) :
+matVec (transferOp sw K) (qEmbed sw u) = qEmbed sw (matVec (symKernel sw K) u)
+-- Theorem 7
 theorem transferOp_iterate_qEmbed {m : Nat} (sw : Vec F m) (K : Mat F m) (n : Nat) (u : Vec F m) :
-matVec (matPow (transferOp sw K) n) (qEmbed sw u) = qEmbed sw (matVec (matPow (symKernel sw K)
-n) u)
--- 8. symKernel_pow_eq_smul_tiltKernel_pow
-theorem symKernel_pow_eq_smul_tiltKernel_pow {m : Nat} (sw : Vec F m) (K : Mat F m) {lam : F} (hlam :
-lam != 0) (N : Nat) (u : Vec F m) : matVec (matPow (symKernel sw K) N) u = vsmul (fpow lam N)
-(matVec (matPow (tiltKernel sw K lam) N) u)
--- 9. gibbsPathSum_eq_inner_pow
-theorem gibbsPathSum_eq_inner_pow {m : Nat} (sw : Vec F m) (K : Mat F m) {lam : F} (hlam : lam != 0)
-(N : Nat) (A B : Vec F m) : gibbsPathSum sw K N A B = fpow lam N * dot (qEmbed sw A) (matVec
-(matPow (tiltKernel sw K lam) N) (qEmbed sw B))
--- 10. gibbsPartition_eq_inner_pow
-theorem gibbsPartition_eq_inner_pow {m : Nat} (sw : Vec F m) (K : Mat F m) {lam : F} (hlam : lam !=
-0) (N : Nat) : gibbsPartition sw K N = fpow lam N * dot (qEmbed sw (constOne m)) (matVec (matPow
-(tiltKernel sw K lam) N) (qEmbed sw (constOne m)))
--- 11. bulkGibbs_exact_identity
-theorem bulkGibbs_exact_identity {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (K : Mat F m)
-(hK : forall i j, K i j = K j i) {lam : F} (hlam : lam != 0) (M1 N M2 : Nat) (f g : Vec F m) :
-bulkGibbsSum sw K M1 N M2 f g = fpow lam (M1 + N + M2) * dot (matVec (matPow (tiltKernel sw K
-lam) M1) (qEmbed sw (constOne m))) (vmul f (matVec (matPow (tiltKernel sw K lam) N) (vmul g
-(matVec (matPow (tiltKernel sw K lam) M2) (qEmbed sw (constOne m))))))
--- 12. bondForm_beta_neg_obstruction_L1
-theorem bondForm_beta_neg_obstruction_L1 (a b : F) : let K : Mat F 2 := fun i j => if i = j then a
-else b; let uMinus : Vec F 2 := fun i => if i.val = 0 then 1 else -1; bondForm K uMinus uMinus =
-(1 + 1) * (a - b) /\ (a < b -> bondForm K uMinus uMinus < 0) /\ (0 <= a + b -> b <= a -> forall
-u : Vec F 2, 0 <= bondForm K u u)
--- 13. projected_pow_intertwine
-theorem projected_pow_intertwine {m : Nat} (vt : VacuumTransfer F m) (v : Vec F m) (n : Nat) : matVec
-(matPow vt.T n) v = vadd (vsmul (dot vt.Omega v) vt.Omega) (matVec (matPow (projectedOp vt.T
-vt.Omega) n) (orthProj vt.Omega v)) /\ dot vt.Omega (matVec (matPow (projectedOp vt.T vt.Omega)
-n) (orthProj vt.Omega v)) = 0
--- 14. projected_pow_normSq_le
-theorem projected_pow_normSq_le {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr : 0 <= r) (hgap :
-forall w, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T vt.Omega) w) <=
-(r * r) * dot w w) : (forall n w, dot (matVec (matPow (projectedOp vt.T vt.Omega) n) w) (matVec
-(matPow (projectedOp vt.T vt.Omega) n) w) <= (fpow r n * fpow r n) * dot w w) /\ (r <= 1 ->
-forall n w, dot (matVec (matPow vt.T n) w) (matVec (matPow vt.T n) w) <= dot w w)
--- 15. mixed_connCorr_bound
-theorem mixed_connCorr_bound {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr : 0 <= r) (hgap) {u v :
-Vec F m} {nu nv : F} (hnu : 0 <= nu) (hnv : 0 <= nv) (hu : dot u u <= nu * nu) (hv : dot v v <=
-nv * nv) (n : Nat) : fabs (dot u (matVec (matPow vt.T n) v) - dot vt.Omega u * dot vt.Omega v)
-<= nu * nv * fpow r n
--- 16. six_term_connected_bound
-theorem six_term_connected_bound {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr0 : 0 <= r) (hr1 : r
-<= 1) (hgap) {qA qB q1 : Vec F m} {nA nB n1 : F} (hnA hnB hn1 hA hB h1) (N : Nat) : fabs (Fop q1
-q1 * Fop qA qB - Fop qA q1 * Fop q1 qB) <= nc 6 * nA * nB * (n1 * n1) * fpow r N
--- 17. gibbs_six_term_connected_uniform
-theorem gibbs_six_term_connected_uniform {m : Nat} (sw : Vec F m) (K : Mat F m) (hK) {lam : F} (hlam
-: 0 < lam) {Omega} (hO_unit hO_fix) {r} (hr0 hr1 hgap) {A B} {nA nB n1} (hnA hnB hn1 hA hB h1)
-(N : Nat) : fabs (gibbsPartition sw K N * gibbsPathSum sw K N A B - gibbsPathSum sw K N A
-(constOne m) * gibbsPathSum sw K N (constOne m) B) <= fpow lam (2 * N) * (nc 6 * nA * nB * (n1 *
-n1) * fpow r N)
--- 18. cone_propagation
-theorem cone_propagation {m : Nat} {M : Mat F m} (hM : forall i j, 0 <= M i j) {Omega v : Vec F m}
-(hfix : matVec M Omega = Omega) {c : F} (hc : forall i, c * Omega i <= v i) (n : Nat) (i : Fin
-m) : c * Omega i <= matVec (matPow M n) v i
--- 19. inner_pow_floor_diag
-theorem inner_pow_floor_diag {m : Nat} {M : Mat F (m + 1)} (hM) {Omega v} (hfix hunit hO_pos hv_pos)
-: let c := finMin m (fun i => v i / Omega i); 0 < c * c /\ forall n, c * c <= dot (matVec
-(matPow M n) v) v
--- 20. inner_pow_floor_offdiag
-theorem inner_pow_floor_offdiag {m : Nat} {M : Mat F (m + 1)} (hM) {Omega u v} (hfix hO_pos hu_pos
-hv_pos) : let c := finMin m (fun i => u i / Omega i); 0 < c * dot Omega v /\ forall n, c * dot
-Omega v <= dot (matVec (matPow M n) u) v
--- 21. normalised_gibbs_clustering
-theorem normalised_gibbs_clustering {m : Nat} (sw : Vec F (m + 1)) (K : Mat F (m + 1)) (hK hK_nn
+matVec (matPow (transferOp sw K) n) (qEmbed sw u) =
+qEmbed sw (matVec (matPow (symKernel sw K) n) u)
+-- Theorem 8
+theorem symKernel_pow_eq_smul_tiltKernel_pow {m : Nat} (sw : Vec F m) (K : Mat F m)
+{lam : F} (hlam : lam != 0) (N : Nat) (u : Vec F m) :
+matVec (matPow (symKernel sw K) N) u =
+vsmul (fpow lam N) (matVec (matPow (tiltKernel sw K lam) N) u)
+-- Theorem 9
+theorem gibbsPathSum_eq_inner_pow {m : Nat} (sw : Vec F m) (K : Mat F m)
+{lam : F} (hlam : lam != 0) (N : Nat) (A B : Vec F m) :
+gibbsPathSum sw K N A B =
+fpow lam N * dot (qEmbed sw A) (matVec (matPow (tiltKernel sw K lam) N) (qEmbed sw B))
+-- Theorem 10
+theorem gibbsPartition_eq_inner_pow {m : Nat} (sw : Vec F m) (K : Mat F m)
+{lam : F} (hlam : lam != 0) (N : Nat) :
+gibbsPartition sw K N =
+fpow lam N * dot (qEmbed sw (constOne m))
+(matVec (matPow (tiltKernel sw K lam) N) (qEmbed sw (constOne m)))
+-- Theorem 11
+theorem bulkGibbs_exact_identity {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0)
+(K : Mat F m) (hK : forall i j, K i j = K j i) {lam : F} (hlam : lam != 0)
+(M1 N M2 : Nat) (f g : Vec F m) :
+let T := tiltKernel sw K lam
+let q1 := qEmbed sw (constOne m)
+bulkGibbsSum sw K M1 N M2 f g =
+fpow lam (M1 + N + M2) *
+dot (matVec (matPow T M1) q1)
+(vmul f (matVec (matPow T N) (vmul g (matVec (matPow T M2) q1))))
+-- Theorem 12
+theorem bondForm_beta_neg_obstruction_L1 (a b : F) :
+let K : Mat F 2 := fun i j => if i = j then a else b
+let uMinus : Vec F 2 := fun i => if i.val = 0 then 1 else -1
+bondForm K uMinus uMinus = (1 + 1) * (a - b) /\
+(a < b -> bondForm K uMinus uMinus < 0) /\
 
 17
 
-hsw_pos hlam hO_pos hO_unit hO_fix hr0 hr1 hgap hnA hnB hn1 hA hB h1) : 0 < f /\ forall N, 0 <
-gibbsPartition sw K N /\ fabs (S_N(A,B)/Z_N - (S_N(A,1)/Z_N)*(S_N(1,B)/Z_N)) <= (nc 6 * nA * nB
-* (n1 * n1) / (f * f)) * fpow r N
--- 22. inner_ratio_approx
-theorem inner_ratio_approx {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr0 hgap) {qA qB q1} {nA nB
-n1 d} (hnA hnB hn1 hA hB h1) (hd : 0 < d) (hO1 : 0 < dot vt.Omega q1) (N : Nat) (hden : d <= dot
-q1 (matVec (matPow vt.T N) qB)) : fabs (dot qA (matVec (matPow vt.T N) qB) / dot q1 (matVec
-(matPow vt.T N) qB) - dot vt.Omega qA / dot vt.Omega q1) <= (nc 2 * nA * nB * n1 / (d * dot
-vt.Omega q1)) * fpow r N
--- 23. groundKernel_stochastic_and_reversible
-theorem groundKernel_stochastic_and_reversible {m : Nat} (vt : VacuumTransfer F m) (hT_nn) (hO_pos) :
-(forall i j, 0 <= groundKernel vt.T vt.Omega i j) /\ (forall i, finSum m (fun j => groundKernel
-vt.T vt.Omega i j) = 1) /\ (forall i j, stationaryMeasure vt.Omega i * groundKernel vt.T
-vt.Omega i j = stationaryMeasure vt.Omega j * groundKernel vt.T vt.Omega j i) /\ finSum m
-(stationaryMeasure vt.Omega) = 1
--- 24. groundKernel_intertwining
-theorem groundKernel_intertwining {m : Nat} (vt : VacuumTransfer F m) (hO_pos) (f g : Vec F m) (N :
-Nat) : matVec (matPow vt.T N) (dressVac vt.Omega f) = dressVac vt.Omega (matVec (matPow
-(groundKernel vt.T vt.Omega) N) f) /\ expPi vt.Omega (vmul f (matVec (matPow (groundKernel vt.T
-vt.Omega) N) g)) = dot (dressVac vt.Omega f) (matVec (matPow vt.T N) (dressVac vt.Omega g)) /\
+((0 : F) <= a + b -> b <= a -> forall u : Vec F 2, (0 : F) <= bondForm K u u)
+-- Theorem 13
+theorem projected_pow_intertwine {m : Nat} (vt : VacuumTransfer F m) (v : Vec F m) :
+forall n : Nat,
+matVec (matPow vt.T n) v =
+vadd (vsmul (dot vt.Omega v) vt.Omega) (matVec (matPow (projectedOp vt.T vt.Omega) n)
+(orthProj vt.Omega v)) /\
+dot vt.Omega (matVec (matPow (projectedOp vt.T vt.Omega) n) (orthProj vt.Omega v)) = 0
+-- Theorem 14
+theorem projected_pow_normSq_le {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr : (0 : F) <= r)
+(hgap : forall w : Vec F m, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T
+vt.Omega) w) <=
+(r * r) * dot w w) :
+(forall (n : Nat) (w : Vec F m),
+dot (matVec (matPow (projectedOp vt.T vt.Omega) n) w) (matVec (matPow (projectedOp vt.T
+vt.Omega) n) w) <=
+(fpow r n * fpow r n) * dot w w) /\
+(r <= 1 -> forall (n : Nat) (w : Vec F m),
+dot (matVec (matPow vt.T n) w) (matVec (matPow vt.T n) w) <= dot w w)
+-- Theorem 15
+theorem mixed_connCorr_bound {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr : (0 : F) <= r)
+(hgap : forall w : Vec F m, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T
+vt.Omega) w) <=
+(r * r) * dot w w)
+{u v : Vec F m} {nu nv : F} (hnu : (0 : F) <= nu) (hnv : (0 : F) <= nv)
+(hu : dot u u <= nu * nu) (hv : dot v v <= nv * nv) (n : Nat) :
+fabs (dot u (matVec (matPow vt.T n) v) - dot vt.Omega u * dot vt.Omega v) <=
+nu * nv * fpow r n
+-- Theorem 16
+theorem six_term_connected_bound {m : Nat} (vt : VacuumTransfer F m) {r : F}
+(hr0 : (0 : F) <= r) (hr1 : r <= 1)
+(hgap : forall w : Vec F m, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T
+vt.Omega) w) <=
+(r * r) * dot w w)
+{qA qB q1 : Vec F m} {nA nB n1 : F}
+(hnA : (0 : F) <= nA) (hnB : (0 : F) <= nB) (hn1 : (0 : F) <= n1)
+(hA : dot qA qA <= nA * nA) (hB : dot qB qB <= nB * nB) (h1 : dot q1 q1 <= n1 * n1)
+(N : Nat) :
+let Fop := fun u v => dot u (matVec (matPow vt.T N) v)
+fabs (Fop q1 q1 * Fop qA qB - Fop qA q1 * Fop q1 qB) <=
+nc 6 * nA * nB * (n1 * n1) * fpow r N
+-- Theorem 17
+theorem gibbs_six_term_connected_uniform {m : Nat} (sw : Vec F m) (K : Mat F m)
+(hK : forall i j, K i j = K j i) {lam : F} (hlam : (0 : F) < lam)
+{Omega : Vec F m} (hOmega_unit : dot Omega Omega = 1)
+(hOmega_fix : matVec (tiltKernel sw K lam) Omega = Omega)
+{r : F} (hr0 : (0 : F) <= r) (hr1 : r <= 1)
+(hgap : forall w : Vec F m,
+dot (matVec (projectedOp (tiltKernel sw K lam) Omega) w)
+(matVec (projectedOp (tiltKernel sw K lam) Omega) w) <= (r * r) * dot w w)
+{A B : Vec F m} {nA nB n1 : F}
+(hnA : (0 : F) <= nA) (hnB : (0 : F) <= nB) (hn1 : (0 : F) <= n1)
+(hA : dot (qEmbed sw A) (qEmbed sw A) <= nA * nA)
+(hB : dot (qEmbed sw B) (qEmbed sw B) <= nB * nB)
+(h1 : dot (qEmbed sw (constOne m)) (qEmbed sw (constOne m)) <= n1 * n1)
+(N : Nat) :
+fabs (gibbsPartition sw K N * gibbsPathSum sw K N A B gibbsPathSum sw K N A (constOne m) * gibbsPathSum sw K N (constOne m) B) <=
+fpow lam (2 * N) * (nc 6 * nA * nB * (n1 * n1) * fpow r N)
+-- Theorem 18
+theorem cone_propagation {m : Nat} {M : Mat F m} (hM : forall i j, (0 : F) <= M i j)
+{Omega v : Vec F m} (hfix : matVec M Omega = Omega) {c : F}
+(hc : forall i, c * Omega i <= v i) :
+forall (n : Nat) (i : Fin m), c * Omega i <= matVec (matPow M n) v i
+-- Theorem 19
+
+18
+
+theorem inner_pow_floor_diag {m : Nat} {M : Mat F (m + 1)} (hM : forall i j, (0 : F) <= M i j)
+{Omega v : Vec F (m + 1)} (hfix : matVec M Omega = Omega) (hunit : dot Omega Omega = 1)
+(hOmega_pos : forall i, (0 : F) < Omega i) (hv_pos : forall i, (0 : F) < v i) :
+let c := finMin m (fun i => v i / Omega i)
+(0 : F) < c * c /\ forall n : Nat, c * c <= dot (matVec (matPow M n) v) v
+-- Theorem 20
+theorem inner_pow_floor_offdiag {m : Nat} {M : Mat F (m + 1)} (hM : forall i j, (0 : F) <= M i j)
+{Omega u v : Vec F (m + 1)} (hfix : matVec M Omega = Omega)
+(hOmega_pos : forall i, (0 : F) < Omega i) (hu_pos : forall i, (0 : F) < u i) (hv_pos : forall i,
+(0 : F) < v i) :
+let c := finMin m (fun i => u i / Omega i)
+(0 : F) < c * dot Omega v /\ forall n : Nat, c * dot Omega v <= dot (matVec (matPow M n) u) v
+-- Theorem 21
+theorem normalised_gibbs_clustering {m : Nat} (sw : Vec F (m + 1)) (K : Mat F (m + 1))
+(hK : forall i j, K i j = K j i) (hK_nn : forall i j, (0 : F) <= K i j)
+(hsw_pos : forall i, (0 : F) < sw i) {lam : F} (hlam : (0 : F) < lam)
+{Omega : Vec F (m + 1)} (hOmega_pos : forall i, (0 : F) < Omega i) (hOmega_unit : dot Omega Omega
+= 1)
+(hOmega_fix : matVec (tiltKernel sw K lam) Omega = Omega)
+{r : F} (hr0 : (0 : F) <= r) (hr1 : r <= 1)
+(hgap : forall w : Vec F (m + 1),
+dot (matVec (projectedOp (tiltKernel sw K lam) Omega) w)
+(matVec (projectedOp (tiltKernel sw K lam) Omega) w) <= (r * r) * dot w w)
+{A B : Vec F (m + 1)} {nA nB n1 : F}
+(hnA : (0 : F) <= nA) (hnB : (0 : F) <= nB) (hn1 : (0 : F) <= n1)
+(hA : dot (qEmbed sw A) (qEmbed sw A) <= nA * nA)
+(hB : dot (qEmbed sw B) (qEmbed sw B) <= nB * nB)
+(h1 : dot (qEmbed sw (constOne (m + 1))) (qEmbed sw (constOne (m + 1))) <= n1 * n1) :
+let q1 := qEmbed sw (constOne (m + 1))
+let f := finMin m (fun i => q1 i / Omega i) * finMin m (fun i => q1 i / Omega i)
+(0 : F) < f /\
+forall N : Nat,
+(0 : F) < gibbsPartition sw K N /\
+fabs (gibbsPathSum sw K N A B / gibbsPartition sw K N (gibbsPathSum sw K N A (constOne (m + 1)) / gibbsPartition sw K N) *
+(gibbsPathSum sw K N (constOne (m + 1)) B / gibbsPartition sw K N)) <=
+(nc 6 * nA * nB * (n1 * n1) / (f * f)) * fpow r N
+-- Theorem 22
+theorem inner_ratio_approx {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr0 : (0 : F) <= r)
+(hgap : forall w : Vec F m, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T
+vt.Omega) w) <=
+(r * r) * dot w w)
+{qA qB q1 : Vec F m} {nA nB n1 d : F}
+(hnA : (0 : F) <= nA) (hnB : (0 : F) <= nB) (hn1 : (0 : F) <= n1)
+(hA : dot qA qA <= nA * nA) (hB : dot qB qB <= nB * nB) (h1 : dot q1 q1 <= n1 * n1)
+(hd : (0 : F) < d) (hOmega1 : (0 : F) < dot vt.Omega q1)
+(N : Nat) (hden : d <= dot q1 (matVec (matPow vt.T N) qB)) :
+fabs (dot qA (matVec (matPow vt.T N) qB) / dot q1 (matVec (matPow vt.T N) qB) dot vt.Omega qA / dot vt.Omega q1) <=
+(nc 2 * nA * nB * n1 / (d * dot vt.Omega q1)) * fpow r N
+-- Theorem 23
+theorem groundKernel_stochastic_and_reversible {m : Nat} (vt : VacuumTransfer F m)
+(hT_nn : forall i j, (0 : F) <= vt.T i j) (hOmega_pos : forall i, (0 : F) < vt.Omega i) :
+(forall i j, (0 : F) <= groundKernel vt.T vt.Omega i j) /\
+(forall i, finSum m (fun j => groundKernel vt.T vt.Omega i j) = 1) /\
+(forall i j, stationaryMeasure vt.Omega i * groundKernel vt.T vt.Omega i j =
+stationaryMeasure vt.Omega j * groundKernel vt.T vt.Omega j i) /\
+finSum m (stationaryMeasure vt.Omega) = 1
+-- Theorem 24
+theorem groundKernel_intertwining {m : Nat} (vt : VacuumTransfer F m)
+(hOmega_pos : forall i, (0 : F) < vt.Omega i) (f g : Vec F m) (N : Nat) :
+matVec (matPow vt.T N) (dressVac vt.Omega f) =
+dressVac vt.Omega (matVec (matPow (groundKernel vt.T vt.Omega) N) f) /\
+expPi vt.Omega (vmul f (matVec (matPow (groundKernel vt.T vt.Omega) N) g)) =
+dot (dressVac vt.Omega f) (matVec (matPow vt.T N) (dressVac vt.Omega g)) /\
 expPi vt.Omega f = dot vt.Omega (dressVac vt.Omega f)
--- 25. norm_dressVac_sq_le
-theorem norm_dressVac_sq_le {m : Nat} {Omega f : Vec F m} (hunit : dot Omega Omega = 1) {Kf : F}
-(_hKf : 0 <= Kf) (hf : forall i, fabs (f i) <= Kf) : dot (dressVac Omega f) (dressVac Omega f)
-<= Kf * Kf
--- 26. ground_state_clustering_and_susceptibility
-theorem ground_state_clustering_and_susceptibility {m : Nat} (vt : VacuumTransfer F m) (hO_pos) {r :
-F} (hr0 : 0 <= r) (hr1 : r < 1) (hgap) {f g} {Kf Kg} (hKf hKg hf hg) : (forall N, fabs (E_pi[f *
-P^N g] - E_pi[f] * E_pi[g]) <= Kf * Kg * fpow r N) /\ (forall M, finSum M (fun N => fabs (E_pi[f
-* P^N g] - E_pi[f] * E_pi[g])) <= Kf * Kg / (1 - r))
--- 27. bulk_gibbs_stationary_limit_bound
-theorem bulk_gibbs_stationary_limit_bound {m : Nat} (vt : VacuumTransfer F m) (hO_pos) {r : F} (hr0 :
-0 <= r) (hr1 : r <= 1) (hgap) {q1 f g} {n1 Kf Kg d} (hn1 hKf hKg hd hq1 hf hg) (M1 N M2 : Nat)
-(hden : d <= dot q1 (matVec (matPow vt.T (M1 + N + M2)) q1)) : fabs (Num / Den - E_pi[f * P^N
-g]) <= (Kf * Kg * (n1 * n1) / d) * (fpow r M1 + fpow r M2 + fpow r (M1 + M2) + fpow r (M1 + N +
-M2))
--- 28. dobrushin_single_site_osc_bound
-theorem dobrushin_single_site_osc_bound {p q f1 f2 g1 g2 c dx dy : F} (hp0 : 0 <= p) (hp1 : p <= 1)
-(hpq : fabs (p - q) <= c) (hf : fabs (f1 - f2) <= dy) (hg : fabs (g1 - g2) <= dy) (hfg : fabs
-(f2 - g2) <= dx) : fabs ((p * f1 + (1 - p) * g1) - (q * f2 + (1 - q) * g2)) <= dy + c * dx
--- 29. dobrushin_sharp_rate_le_alpha
-theorem dobrushin_sharp_rate_le_alpha {tb tg alpha : F} (htb : 0 <= tb) (htg : 0 <= tg) (halpha :
-alpha < 1) (hwin : (1 + 1) * tb + (1 + 1) * tg <= alpha) : let rStar := ((1 + 1) * tb) / (1 - (1
-+ 1) * tg); 0 < 1 - (1 + 1) * tg /\ 0 <= rStar /\ rStar <= alpha /\ rStar < 1 /\ (0 < tg ->
-rStar < alpha)
--- 30. nonvacuity_interacting_rational_witness
-theorem nonvacuity_interacting_rational_witness {tb tg : F} (htb0 : 0 < tb) (htg0 : 0 < tg) (htb : tb
-<= 1 / nc 9) (htg : tg <= 1 / nc 9) : let alpha := 1 / nc 2; let rStar := ((1 + 1) * tb) / (1 (1 + 1) * tg); alpha < 1 /\ 0 < (1 + 1) * tb + (1 + 1) * tg /\ (1 + 1) * tb + (1 + 1) * tg <= nc
-4 / nc 9 /\ nc 4 / nc 9 < alpha /\ 0 < rStar /\ rStar <= nc 2 / nc 7 /\ nc 2 / nc 7 < alpha /\ 1
-/ (1 - rStar) <= nc 7 / nc 5
+
+19
+
+-- Theorem 25
+theorem norm_dressVac_sq_le {m : Nat} {Omega f : Vec F m} (hunit : dot Omega Omega = 1)
+{Kf : F} (_hKf : (0 : F) <= Kf) (hf : forall i, fabs (f i) <= Kf) :
+dot (dressVac Omega f) (dressVac Omega f) <= Kf * Kf
+-- Theorem 26
+theorem ground_state_clustering_and_susceptibility {m : Nat} (vt : VacuumTransfer F m)
+(hOmega_pos : forall i, (0 : F) < vt.Omega i)
+{r : F} (hr0 : (0 : F) <= r) (hr1 : r < 1)
+(hgap : forall w : Vec F m, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T
+vt.Omega) w) <=
+(r * r) * dot w w)
+{f g : Vec F m} {Kf Kg : F} (hKf : (0 : F) <= Kf) (hKg : (0 : F) <= Kg)
+(hf : forall i, fabs (f i) <= Kf) (hg : forall i, fabs (g i) <= Kg) :
+(forall N : Nat,
+fabs (expPi vt.Omega (vmul f (matVec (matPow (groundKernel vt.T vt.Omega) N) g)) expPi vt.Omega f * expPi vt.Omega g) <= Kf * Kg * fpow r N) /\
+(forall M : Nat,
+finSum M (fun N : Fin M =>
+fabs (expPi vt.Omega (vmul f (matVec (matPow (groundKernel vt.T vt.Omega) N.val) g)) expPi vt.Omega f * expPi vt.Omega g)) <= Kf * Kg / (1 - r))
+-- Theorem 27
+theorem bulk_gibbs_stationary_limit_bound {m : Nat} (vt : VacuumTransfer F m)
+(hOmega_pos : forall i, (0 : F) < vt.Omega i)
+{r : F} (hr0 : (0 : F) <= r) (hr1 : r <= 1)
+(hgap : forall w : Vec F m, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T
+vt.Omega) w) <=
+(r * r) * dot w w)
+{q1 f g : Vec F m} {n1 Kf Kg d : F}
+(hn1 : (0 : F) <= n1) (hKf : (0 : F) <= Kf) (hKg : (0 : F) <= Kg) (hd : (0 : F) < d)
+(hq1 : dot q1 q1 <= n1 * n1)
+(hf : forall i, fabs (f i) <= Kf) (hg : forall i, fabs (g i) <= Kg)
+(M1 N M2 : Nat)
+(hden : d <= dot q1 (matVec (matPow vt.T (M1 + N + M2)) q1)) :
+let Num := dot (matVec (matPow vt.T M1) q1) (vmul f (matVec (matPow vt.T N) (vmul g (matVec
+(matPow vt.T M2) q1))))
+let Den := dot q1 (matVec (matPow vt.T (M1 + N + M2)) q1)
+let E := expPi vt.Omega (vmul f (matVec (matPow (groundKernel vt.T vt.Omega) N) g))
+fabs (Num / Den - E) <=
+(Kf * Kg * (n1 * n1) / d) * (fpow r M1 + fpow r M2 + fpow r (M1 + M2) + fpow r (M1 + N + M2))
+-- Theorem 28
+theorem dobrushin_single_site_osc_bound {p q f1 f2 g1 g2 c dx dy : F}
+(hp0 : (0 : F) <= p) (hp1 : p <= 1)
+(hpq : fabs (p - q) <= c)
+(hf : fabs (f1 - f2) <= dy) (hg : fabs (g1 - g2) <= dy)
+(hfg : fabs (f2 - g2) <= dx) :
+fabs ((p * f1 + (1 - p) * g1) - (q * f2 + (1 - q) * g2)) <= dy + c * dx
+-- Theorem 29
+theorem dobrushin_sharp_rate_le_alpha {tb tg alpha : F}
+(htb : (0 : F) <= tb) (htg : (0 : F) <= tg) (halpha : alpha < 1)
+(hwin : (1 + 1) * tb + (1 + 1) * tg <= alpha) :
+let rStar := ((1 + 1) * tb) / (1 - (1 + 1) * tg)
+(0 : F) < 1 - (1 + 1) * tg /\
+(0 : F) <= rStar /\
+rStar <= alpha /\
+rStar < 1 /\
+((0 : F) < tg -> rStar < alpha)
+-- Theorem 30
+theorem nonvacuity_interacting_rational_witness {tb tg : F}
+(htb0 : (0 : F) < tb) (htg0 : (0 : F) < tg)
+(htb : tb <= (1 : F) / nc 9) (htg : tg <= (1 : F) / nc 9) :
+let alpha : F := (1 : F) / nc 2
+let rStar : F := ((1 + 1) * tb) / (1 - (1 + 1) * tg)
+alpha < 1 /\
+(0 : F) < (1 + 1) * tb + (1 + 1) * tg /\
+(1 + 1) * tb + (1 + 1) * tg <= nc 4 / nc 9 /\
+nc 4 / nc 9 < alpha /\
+(0 : F) < rStar /\
+
+20
+
+rStar <= nc 2 / nc 7 /\
+nc 2 / nc 7 < alpha /\
+(1 : F) / (1 - rStar) <= nc 7 / nc 5
 
 References
 [1] R. L. Dobrushin. The description of a random field by means of conditional probabilities
@@ -1841,10 +1984,7 @@ Record
 ARR-2026-51CS1EZ4K28W7TB3,
 https://airr.science/papers/
 ARR-2026-51CS1EZ4K28W7TB3/, 2026.
-
-18
-
-[4] Lluis Eriksson. A machine-checked volume-uniform Wilson-loop area law via finitevolume cluster recursion and joint constructive non-vacuity.
+[4] Lluis Eriksson. A machine-checked volume-uniform Wilson-loop area law via finitevolume cluster recursion and joint constructive non-vacuity.
 AIRR.SCIENCE
 Record ARR-2026-2ZQ6F57N2H8MG91V (v2), https://airr.science/papers/
 ARR-2026-2ZQ6F57N2H8MG91V/, 2026.
@@ -1872,6 +2012,6 @@ Communications in Mathematical Physics, 42:281–305, 1975.
 [12] Barry Simon. The Statistical Mechanics of Lattice Gases, Vol. I. Princeton University
 Press, Princeton, NJ, 1993.
 
-19
+21
 
 

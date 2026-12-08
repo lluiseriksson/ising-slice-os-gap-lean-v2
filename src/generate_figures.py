@@ -112,7 +112,7 @@ def make_figure_1(out_path: pathlib.Path) -> None:
     ax2.plot(ts, rho_L2, color="#2e8b57", linestyle=":", linewidth=1.4, label=r"Exact $|\lambda_2/\lambda_1|$ ($L=2$)")
     ax2.plot(ts, rho_L1, color="#7d3c98", linestyle=":", linewidth=1.2, label=r"Exact $\tanh\beta$ ($L=1$)")
     ax2.scatter([0.1], [2.0 / 7.0], color="#1f4e79", s=45, zorder=5)
-    ax2.annotate(r"$r_* \leq \frac{2}{7}$ at $\beta=\gamma=\frac{1}{10}$", xy=(0.1, 2.0 / 7.0), xytext=(0.115, 0.16),
+    ax2.annotate(r"$r_* \leq \frac{2}{7}$ at $\beta=\gamma=\frac{1}{10}$", xy=(0.1, 2.0 / 7.0), xytext=(0.125, 0.05),
                  arrowprops=dict(arrowstyle="->", color="#1f4e79", lw=1.0), fontsize=8.5, color="#1f4e79")
     ax2.set_xlabel(r"Symmetric coupling $\beta = \gamma$")
     ax2.set_ylabel(r"Contraction rate $\|\widehat{T}_L^\perp\|_{\mathrm{op}}$")

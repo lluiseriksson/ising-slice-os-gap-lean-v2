@@ -2,7 +2,7 @@
 
 **Author:** Lluis Eriksson (Independent Researcher, Östersund, Sweden; `editor@airr.science`)  
 **Record:** [ARR-2026-1PEAQQ7JWA8X19W4](https://airr.science/papers/ARR-2026-1PEAQQ7JWA8X19W4/) (v2)  
-**Repository:** https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2 (MIT, tag `v1.0.0`)
+**Repository:** https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2 (MIT, tag `v1.0.1`)
 
 ## Abstract
 
