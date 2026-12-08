@@ -1,0 +1,821 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={The Reconstructed Theory Has One Mass: A Self-Contained Volume-Uniform Spectral Gap, Exact Gibbs Identification, and Standalone Lean 4 Verification for the Finite-Extent Ising Slice},
+  pdfauthor={Lluis Eriksson},
+  pdfsubject={Mathematical Physics},
+  pdfkeywords={Osterwalder-Schrader reconstruction, Ising model, Dobrushin uniqueness, transfer operator, spectral gap, Doob h-transform, Lean 4}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={import,namespace,end,section,variable,def,abbrev,structure,theorem,lemma,noncomputable,let,fun,if,then,else,by,in,match,with,forall,exists,omit},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[n]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=flexible,
+  frame=single,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{black!2},
+  xleftmargin=0.6em,
+  xrightmargin=0.6em,
+  aboveskip=0.6em,
+  belowskip=0.6em
+}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\That}{\widehat{T}}
+\newcommand{\TOS}{T_{\mathrm{OS}}}
+
+\title{\textbf{The Reconstructed Theory Has One Mass:\\[0.25em]
+A Self-Contained Volume-Uniform Spectral Gap, Exact Gibbs Identification,\\[0.15em]
+and Standalone Lean 4 Verification for the Finite-Extent Ising Slice}}
+
+\author{Lluis Eriksson\\[0.25em]
+\normalsize Independent Researcher, \"Ostersund, Sweden\\[0.15em]
+\normalsize \texttt{editor@airr.science}}
+
+\date{December 8, 2026\\[0.2em]
+\small AIRR.SCIENCE Record \texttt{ARR-2026-1PEAQQ7JWA8X19W4} (v2): \url{https://airr.science/papers/ARR-2026-1PEAQQ7JWA8X19W4/}\\
+\small Companion Repository: \url{https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2} (MIT, tag \texttt{v1.0.0})}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a completely self-contained mathematical proof, standalone zero-Mathlib Lean~4.36.0 formalization, and AST-audited zero-float exact verification suite for the finite-extent two-dimensional $\Z_2$ Ising slice transfer operator inside the Dobrushin uniqueness window $2\tanh|\beta| + 2\tanh|\gamma| \le \alpha < 1$. This v2 revision of \texttt{ARR-2026-1PEAQQ7JWA8X19W4} resolves every self-containment, reflection-positivity scope, bulk-Gibbs identification, and reproducibility defect of v1. Specifically:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Explicit finite-volume OS construction and sharp $\beta \ge 0$ dichotomy.} We define the slice space $\Sigma_L = \{-1,+1\}^L$ (open or periodic nearest-neighbor chains), slice weights $w_{\gamma,L}$, bond kernel $K_{\beta,L}$, half-chain collapse quotient, site and bond forms on $\C^{\Sigma_L}$ and $\R^{\Sigma_L}$, and forced transfer operator $\TOS = D_w K_\beta$. Unitary dressing $Q_w = D_{\sqrt{w}}$ conjugates $\TOS$ to the symmetric kernel $S = \sqrt{w} K_\beta \sqrt{w}$, and rescaling by the Perron eigenvalue $\lambda > 0$ yields $\That = S/\lambda = Q_w^{-1}(\TOS/\lambda)Q_w$. We prove that bond reflection positivity ($K_\beta \succeq 0$, $\TOS \succeq 0$, and $0 \preceq \That \preceq I$) holds \emph{if and only if} $\beta \ge 0$, with an explicit negative witness $u_-(\sigma)=\sigma_1$ at every $\beta < 0$.
+\item \textbf{Self-contained volume-uniform Dobrushin spectral gap.} Removing all external unpublished dependencies, we prove from scratch via a two-line single-site heat-bath oscillation inequality, partial-sweep Glauber convergence, exponentially weighted matrix norms, and $2k$-th root spectral radius extraction that for every spatial extent $L \ge 1$,
+\[
+  \|\That_L - |\Omega_L\rangle\langle\Omega_L|\|_{\mathrm{op}}
+  \;\le\; r_*(\beta,\gamma) \;:=\; \frac{2\tanh|\beta|}{1 - 2\tanh|\gamma|} \;\le\; \alpha \;<\; 1,
+\]
+yielding a single volume-uniform spectral gap lower bound $m_*(\beta,\gamma) = -\log r_*(\beta,\gamma) \ge -\log\alpha > 0$ (strictly sharper than $\alpha$ whenever $\gamma \neq 0$).
+\item \textbf{Exact Gibbs identities, odd-$N$ positive-cone floors, and bulk-Gibbs stationary limit.} We prove exact algebraic identities linking unnormalised Gibbs path sums $S_N(A,B)$, partition functions $Z_N$, and doubly-extended slab sums to matrix elements of $\That^N$. Entrywise positive-cone propagation provides an $N$-uniform denominator floor valid at both even and odd time depths (where spectral corrections can turn negative when $\beta < 0$), yielding normalised Gibbs connected clustering and boundary-independent $N \to \infty$ vacuum convergence. Passing to the Doob $h$-transform Markov chain $P(\sigma,\tau) = \That(\sigma,\tau)\Omega_\tau/\Omega_\sigma$ (reversible for $\pi = \Omega^2$) removes all $L$-dependence from both decay rate and prefactor, giving $|\E_\pi[f P^N g] - \E_\pi[f]\E_\pi[g]| \le K_f K_g r_*^N$ and uniform susceptibility ceiling $K_f K_g / (1 - r_*)$. Moreover, we prove an explicit exponential convergence bound identifying $\E_\pi[f P^N g]$ as the $M_1, M_2 \to \infty$ limit of doubly-extended finite-slab Gibbs expectations.
+\item \textbf{Standalone verification and explicit formalization boundary.} All 30 finite-dimensional algebraic, spectral-projection, positive-cone, Markov, bulk-convergence, and rational non-vacuity theorems (including $\beta=\gamma=1/10 \implies \tanh(1/10)\le 1/9$, $r_*\le 2/7 < 1/2$, susceptibility $\le 7/5$) are machine-checked in standalone zero-Mathlib Lean~4.36.0 (\texttt{-DwarningAsError=true}, 0 \texttt{sorry}, 0 \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}), cross-checked by 6 AST-audited zero-float exact rational/quadratic-field Python/SymPy suites (7/7 \texttt{pytest -W error}). Transcendental inequalities, Perron--Frobenius existence, and real limits are proved in full in prose and documented explicitly at the formalization boundary.
+\end{enumerate}
+Scope is strictly restricted to fixed finite spatial extents $L \ge 1$ in the high-temperature Dobrushin regime; no $L \to \infty$ thermodynamic limit state, continuum limit, Wightman reconstruction, or gauge-theory transfer is claimed.
+\end{abstract}
+
+\section{Introduction, Revision Scope, and Landscape}
+\label{sec:intro}
+
+In constructive quantum field theory, the Osterwalder--Schrader (OS) reconstruction scheme~\cite{OsterwalderSchrader1973,OsterwalderSchrader1975,GlimmJaffe1987} builds a physical Hilbert space and a self-adjoint transfer operator from reflection-positive Euclidean expectations. On a finite spatial slice $\Sigma_L = \{-1,+1\}^L$ of the two-dimensional Ising strip, the OS construction itself is finite-dimensional linear algebra; the analytic content resides in controlling the spectral gap \emph{uniformly in the spatial extent $L$}. At any fixed $L$, Perron--Frobenius theory yields a strictly positive gap $m_L > 0$, but without a uniform lower bound $\inf_{L \ge 1} m_L \ge m_* > 0$ the gap can collapse as $L \to \infty$.
+
+This manuscript is the self-contained v2 revision of \texttt{ARR-2026-1PEAQQ7JWA8X19W4}~\cite{Eriksson2026_1PEAQQ7J_v1} (building on earlier finite-extent lattice studies~\cite{Eriksson2026_3NE8S0F7,Eriksson2026_2TTA0WSQ,Eriksson2026_51CS1EZ4} and adopting the standalone zero-Mathlib Lean~4.36.0 verification methodology of~\cite{Eriksson2026_2ZQ6F57N}). Version~1 omitted the mathematical definitions of its core objects, imported the volume-uniform Dobrushin gap from an unpublished internal path, lacked a public code archive, failed to restrict its OS reflection-positivity claims to $\beta \ge 0$, overloaded the dressing notation $Q$, and stated without proof that $\E_\pi[f P^N g]$ is the middle-of-chain bulk Gibbs limit. Version~2 eliminates every one of these defects:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Complete self-containment (Sections~\ref{sec:model}--\ref{sec:dobrushin}):} Every object ($\Sigma_L$, open and periodic spatial edges $E_L$, $w_{\gamma,L}$, $K_{\beta,L}$, $S$, $\TOS$, $\That$, $S_N(A,B)$, $Z_N$, $\mathrm{bulkGibbsSum}$, $\mathrm{collapse}_k$, \texttt{VacuumTransfer}, $P$, $\pi$) is defined explicitly in prose and concretely over \texttt{Fin m -> F} in Lean~4.36.0. Moreover, Section~\ref{sec:dobrushin} gives a complete, elementary proof of the volume-uniform Dobrushin spectral gap with the sharpened rate $r_*(\beta,\gamma) = \frac{2\tanh|\beta|}{1-2\tanh|\gamma|} \le \alpha$.
+\item \textbf{Exact $\beta \ge 0$ reflection-positivity boundary (Theorem~\ref{thm:rp-dichotomy}):} We cleanly separate the \emph{algebraic transfer-operator layer} (valid throughout $2\tanh|\beta|+2\tanh|\gamma| \le \alpha < 1$ for all $\beta,\gamma \in \R$) from the \emph{Osterwalder--Schrader reflection-positive layer} (valid if and only if $\beta \ge 0$, with an explicit counterexample at every $\beta < 0$), and keep the unnormalized $\TOS = D_w K_\beta$ distinct from the Perron-rescaled contraction $\That = Q_w^{-1}(\TOS/\lambda)Q_w$ on both $\C^{\Sigma_L}$ and $\R^{\Sigma_L}$.
+\item \textbf{Proved bulk-Gibbs limit theorem (Theorem~\ref{thm:bulk-limit}):} We prove an exact algebraic slab identity and an exponential convergence bound showing that doubly-extended finite-slab Gibbs expectations converge to $\E_\pi[f P^N g]$ as $M_1, M_2 \to \infty$ at every fixed $L$ and $N$.
+\item \textbf{Public standalone verification (Section~\ref{sec:verification} \& Appendix~\ref{app:lean}):} All 30 theorems are released publicly under an MIT license in standalone zero-Mathlib Lean~4.36.0 (\texttt{lean/IsingSliceOSGap.lean}, \texttt{lean/AuditAxioms.lean}) alongside 6 AST-audited zero-float Python/SymPy suites (\texttt{7/7 pytest -W error}) and green GitHub Actions CI.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Positioning in the 2026 formal constructive QFT landscape (adapted and updated from~\cite{Douglas2026,Eriksson2026_1PEAQQ7J_v1}).}
+\label{tab:landscape}
+\scriptsize
+\begin{tabular}{@{}p{0.24\linewidth}p{0.37\linewidth}p{0.34\linewidth}@{}}
+\toprule
+\textbf{Artefact} & \textbf{Machine-checked content} & \textbf{Explicitly outside scope} \\
+\midrule
+\texttt{mrdouglasny/}\newline\texttt{reflection-positivity}~\cite{Douglas2026} & Abstract RP data $\to$ physical Hilbert space $\to$ self-adjoint contraction $T$; dictionary $\langle[f],T^n[g]\rangle$; susceptibility from a gap hypothesis. & Concrete spectral gap (carried as \texttt{GappedTransfer} hypothesis); volume-uniform lower bound. \\
+\texttt{OSforGFF}~\cite{Douglas2026} & All five Glimm--Jaffe / OS axioms for the $d=4$ Gaussian free field (0 sorries). & Interacting models; OS reconstruction step. \\
+\texttt{mrdouglasny/lgt}~\cite{Douglas2026} & Measure-side Dobrushin uniqueness and exponential clustering for lattice $U(n)$ gauge theory. & Transfer-operator spectral gap; OS reconstruction. \\
+\textbf{This paper (v2)} & Concrete finite-dimensional \texttt{Fin m -> F} OS site/bond forms, unitary dressing, $\beta<0$ RP obstruction, exact Gibbs \& bulk identities, \texttt{VacuumTransfer} clustering (incl.\ $n=0$), 6-term bound, odd-$N$ cone floors, Doob Markov chain, bulk limit bound, Dobrushin contraction algebra, and rational witness (30 Lean~4.36.0 thms, zero Mathlib) + self-contained prose proof of volume-uniform Dobrushin gap $r_*(\beta,\gamma)$. & $L\to\infty$ inductive limit state; continuum limit; Wightman axioms; non-Abelian gauge theories / Yang--Mills; Lean formalization of real transcendental functions \& Perron--Frobenius existence (prose-proved; see Table~\ref{tab:boundary}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explicit Ising-Slice Model, OS Quotient, and $\beta \ge 0$ Dichotomy}
+\label{sec:model}
+
+\subsection{Configuration space, weights, and exact Gibbs sums}
+
+Fix an integer spatial extent $L \ge 1$ and let $\Sigma_L := \{-1,+1\}^L$ be the finite slice configuration space of cardinality $m := |\Sigma_L| = 2^L$. We allow either open or periodic nearest-neighbor spatial edges on $\{1,\dots,L\}$:
+\begin{equation}
+\label{eq:edges}
+  E_L^{\mathrm{open}} := \{\{i,i+1\} : 1 \le i \le L-1\},
+  \qquad
+  E_L^{\mathrm{per}} := \begin{cases}
+    E_L^{\mathrm{open}} \cup \{\{L,1\}\}, & L \ge 3,\\
+    E_L^{\mathrm{open}}, & L \in \{1,2\}.
+  \end{cases}
+\end{equation}
+In both cases every site $i \in \{1,\dots,L\}$ has spatial degree at most $2$ (with $E_1 = \emptyset$).
+
+\begin{definition}[Slice weights, temporal bond kernel, and transfer matrices]
+\label{def:kernels}
+For arbitrary real couplings $\beta, \gamma \in \R$ and choice $E_L \in \{E_L^{\mathrm{open}}, E_L^{\mathrm{per}}\}$, define for $\sigma,\tau \in \Sigma_L$:
+\begin{align}
+  w_{\gamma,L}(\sigma) &:= \exp\!\Bigl(\gamma \sum_{\{i,j\}\in E_L} \sigma_i \sigma_j\Bigr) > 0,
+  & s_{\gamma,L}(\sigma) &:= \sqrt{w_{\gamma,L}(\sigma)} > 0, \label{eq:slicew}\\
+  K_{\beta,L}(\sigma,\tau) &:= \exp\!\Bigl(\beta \sum_{i=1}^L \sigma_i \tau_i\Bigr) = \prod_{i=1}^L e^{\beta \sigma_i \tau_i} > 0, \label{eq:spatialK}\\
+  \TOS(\sigma,\tau) &:= w_{\gamma,L}(\sigma)\, K_{\beta,L}(\sigma,\tau),
+  & S(\sigma,\tau) &:= s_{\gamma,L}(\sigma)\, K_{\beta,L}(\sigma,\tau)\, s_{\gamma,L}(\tau) > 0. \label{eq:TOS-S}
+\end{align}
+For any nonzero scalar $\lambda \in \R \setminus \{0\}$ (later taken to be the Perron--Frobenius eigenvalue $\lambda_L > 0$ of $S$), define the \emph{rescaled (tilted) transfer kernel}
+\begin{equation}
+\label{eq:tilt}
+  \That(\sigma,\tau) := \frac{S(\sigma,\tau)}{\lambda}.
+\end{equation}
+\end{definition}
+
+For a time depth $N \in \N$ and a path $\vec{\sigma} = (\sigma^{(0)}, \dots, \sigma^{(N)}) \in \Sigma_L^{N+1}$ on the slab $\Lambda_{L,N} = \{1,\dots,L\} \times \{0,\dots,N\}$, the unnormalised Ising Gibbs Boltzmann weight is
+\begin{equation}
+\label{eq:gibbs-weight}
+  W_{w,\beta}(\sigma^{(0)},\dots,\sigma^{(N)})
+  := \Bigl(\prod_{t=0}^{N} w_{\gamma,L}(\sigma^{(t)})\Bigr)\Bigl(\prod_{t=0}^{N-1} K_{\beta,L}(\sigma^{(t)},\sigma^{(t+1)})\Bigr) > 0.
+\end{equation}
+For real slice observables $A, B : \Sigma_L \to \R$, the unnormalised two-point path sum and partition function are
+\begin{equation}
+\label{eq:gibbs-sums}
+  S_N(A,B) := \sum_{\sigma^{(0)},\dots,\sigma^{(N)} \in \Sigma_L} A(\sigma^{(0)})\, W_{w,\beta}(\sigma^{(0)},\dots,\sigma^{(N)})\, B(\sigma^{(N)}),
+  \qquad Z_N := S_N(\1,\1),
+\end{equation}
+where $\1(\sigma) := 1$. Likewise, for a doubly-extended slab $\{-M_1,\dots,N+M_2\}$ ($M_1, N, M_2 \in \N$) with free temporal boundaries at $-M_1$ and $N+M_2$, the unnormalised bulk two-point sum of observables $f, g : \Sigma_L \to \R$ placed at slices $t = 0$ and $t = N$ is
+\begin{equation}
+\label{eq:bulk-sum}
+  \mathrm{bulkGibbsSum}(M_1, N, M_2; f, g)
+  := \sum_{\sigma^{(-M_1)},\dots,\sigma^{(N+M_2)} \in \Sigma_L} f(\sigma^{(0)})\, g(\sigma^{(N)})\, W_{w,\beta}(\sigma^{(-M_1)},\dots,\sigma^{(N+M_2)}).
+\end{equation}
+Clearly $\mathrm{bulkGibbsSum}(M_1, N, M_2; \1, \1) = Z_{M_1 + N + M_2}$.
+
+\subsection{Site and bond forms, half-chain OS quotient, and unitary dressing}
+
+On the complex boundary vector space $\C^{\Sigma_L}$ (with real subspace $\R^{\Sigma_L}$), equip $\C^{\Sigma_L}$ with the standard Euclidean inner product $\langle u, v\rangle_{\ell^2} := \sum_{\sigma \in \Sigma_L} \overline{u_\sigma} v_\sigma$ and define the \emph{site form} and \emph{bond form}:
+\begin{equation}
+\label{eq:forms}
+  \langle u, v\rangle_{\mathrm{site}} := \sum_{\sigma \in \Sigma_L} \frac{\overline{u_\sigma}\, v_\sigma}{w_{\gamma,L}(\sigma)},
+  \qquad
+  \langle u, v\rangle_{\mathrm{bond}} := \sum_{\sigma,\tau \in \Sigma_L} \overline{u_\sigma}\, K_{\beta,L}(\sigma,\tau)\, v_\tau.
+\end{equation}
+Because $w_{\gamma,L}(\sigma) > 0$ for all $\sigma$, $\langle\cdot,\cdot\rangle_{\mathrm{site}}$ is a strictly positive-definite Hermitian inner product on $\C^{\Sigma_L}$ (and symmetric positive-definite on $\R^{\Sigma_L}$).
+
+\paragraph{Half-chain collapse and physical quotient.}
+For any half-chain horizon $k \in \N$, let $\mathcal{A}_k := \C^{\Sigma_L^{k+1}}$ be the space of half-chain observables supported on times $t \in \{0,\dots,k\}$. Define the linear \emph{collapse map} $\mathrm{collapse}_k : \mathcal{A}_k \to \C^{\Sigma_L}$ by integrating out times $t = 1,\dots,k$:
+\begin{equation}
+\label{eq:collapse}
+  (\mathrm{collapse}_k F)(\sigma)
+  := \sum_{\sigma^{(1)},\dots,\sigma^{(k)} \in \Sigma_L} W_{w,\beta}(\sigma, \sigma^{(1)},\dots,\sigma^{(k)})\, F(\sigma, \sigma^{(1)},\dots,\sigma^{(k)}).
+\end{equation}
+Given two half-chain observables $F, G \in \mathcal{A}_k$, their site-reflected Gibbs pairing across $t=0$ and bond-reflected (one-step time-shifted) Gibbs pairing across the bond $(0,1)$ are
+\begin{align*}
+  \langle F, G\rangle_{\mathrm{OS,site}} &:= \sum_{\sigma^{(-k)},\dots,\sigma^{(k)}} \overline{F(\sigma^{(0)},\sigma^{(-1)},\dots,\sigma^{(-k)})}\, G(\sigma^{(0)},\sigma^{(1)},\dots,\sigma^{(k)})\, W_{w,\beta}(\sigma^{(-k)},\dots,\sigma^{(k)}),\\
+  \langle F, G\rangle_{\mathrm{OS,bond}} &:= \sum_{\sigma^{(-k)},\dots,\sigma^{(k+1)}} \overline{F(\sigma^{(0)},\sigma^{(-1)},\dots,\sigma^{(-k)})}\, G(\sigma^{(1)},\sigma^{(2)},\dots,\sigma^{(k+1)})\, W_{w,\beta}(\sigma^{(-k)},\dots,\sigma^{(k+1)}).
+\end{align*}
+
+\begin{proposition}[Half-chain OS quotient and forced transfer operator]
+\label{prop:os-quotient}
+For every $L \ge 1$, $k \in \N$, and $\beta,\gamma \in \R$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item $\mathrm{collapse}_k : \mathcal{A}_k \to \C^{\Sigma_L}$ is surjective (taking $F(\sigma^{(0)},\dots,\sigma^{(k)}) = \phi(\sigma^{(0)}) / Z_{k,\mathrm{cond}}(\sigma^{(0)})$, where $Z_{k,\mathrm{cond}}(\sigma) := (\mathrm{collapse}_k \1)(\sigma) > 0$).
+\item For all $F, G \in \mathcal{A}_k$, $\langle F, G\rangle_{\mathrm{OS,site}} = \langle \mathrm{collapse}_k F, \mathrm{collapse}_k G\rangle_{\mathrm{site}} \ge 0$, with null space $\ker(\langle\cdot,\cdot\rangle_{\mathrm{OS,site}}) = \ker(\mathrm{collapse}_k)$; hence the OS physical quotient $\mathcal{A}_k / \ker(\mathrm{collapse}_k)$ is unitarily isomorphic to $(\C^{\Sigma_L}, \langle\cdot,\cdot\rangle_{\mathrm{site}})$.
+\item For all $F, G \in \mathcal{A}_k$, $\langle F, G\rangle_{\mathrm{OS,bond}} = \langle \mathrm{collapse}_k F, \mathrm{collapse}_k G\rangle_{\mathrm{bond}} = \langle \mathrm{collapse}_k F, \TOS(\mathrm{collapse}_k G)\rangle_{\mathrm{site}}$.
+\item $\TOS = D_w K_\beta$ is the unique linear operator on $\C^{\Sigma_L}$ satisfying $\langle u, \TOS v\rangle_{\mathrm{site}} = \langle u, v\rangle_{\mathrm{bond}}$ for all $u,v$, and $\TOS$ is self-adjoint with respect to $\langle\cdot,\cdot\rangle_{\mathrm{site}}$ at every $\beta \in \R$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In the site-reflected path weight $W_{w,\beta}(\sigma^{(-k)},\dots,\sigma^{(k)})$, the central slice weight $w(\sigma^{(0)})$ appears once, whereas the product $(\mathrm{collapse}_k \overline{F})(\sigma^{(0)})(\mathrm{collapse}_k G)(\sigma^{(0)})$ carries $w(\sigma^{(0)})^2$; dividing by $w(\sigma^{(0)})$ gives~(ii) immediately, and definiteness of $\langle\cdot,\cdot\rangle_{\mathrm{site}}$ implies $\langle F, F\rangle_{\mathrm{OS,site}} = 0 \iff \mathrm{collapse}_k F = 0$. In the bond-reflected path weight, the two half-chains $\sigma^{(-k)},\dots,\sigma^{(0)}$ and $\sigma^{(1)},\dots,\sigma^{(k+1)}$ carry their own full weights $w(\sigma^{(0)})$ and $w(\sigma^{(1)})$ linked by a single factor $K_\beta(\sigma^{(0)},\sigma^{(1)})$, giving~(iii). Finally, $\langle u, \TOS v\rangle_{\mathrm{site}} = \sum_\sigma w(\sigma)^{-1} \overline{u_\sigma} (w(\sigma)\sum_\tau K_\beta(\sigma,\tau) v_\tau) = \langle u, v\rangle_{\mathrm{bond}}$, which determines $\TOS$ uniquely since $\langle\cdot,\cdot\rangle_{\mathrm{site}}$ is nondegenerate, and symmetry $K_\beta(\sigma,\tau) = K_\beta(\tau,\sigma) \in \R$ yields self-adjointness (machine-checked over arbitrary ordered fields in Lean Theorem~\texttt{transferOp\_unique\_and\_selfAdjoint}).
+\end{proof}
+
+\paragraph{Unambiguous dressing unitary $Q_w$.}
+Define the linear boundary-dressing operator $Q_w : \C^{\Sigma_L} \to \C^{\Sigma_L}$ by $(Q_w u)_\sigma := s_{\gamma,L}(\sigma)\, u_\sigma = \sqrt{w_{\gamma,L}(\sigma)}\, u_\sigma$. Throughout this paper $Q_w$ denotes exclusively this single map (preserving the real subspace $\R^{\Sigma_L}$), eliminating the notation overloading present in v1.
+
+\begin{theorem}[Unitary conjugation and exact spectral transfer; Lean Thms~4, 6, 7]
+\label{thm:unitary}
+For every $L \ge 1$ and $\beta,\gamma \in \R$, $Q_w : (\C^{\Sigma_L}, \langle\cdot,\cdot\rangle_{\ell^2}) \to (\C^{\Sigma_L}, \langle\cdot,\cdot\rangle_{\mathrm{site}})$ is a unitary isomorphism (and an orthogonal isometry on $\R^{\Sigma_L}$):
+\begin{equation}
+\label{eq:unitary}
+  \langle Q_w u, Q_w v\rangle_{\mathrm{site}} = \langle u, v\rangle_{\ell^2},
+  \qquad
+  \TOS(Q_w u) = Q_w(S u),
+  \qquad
+  \TOS^n(Q_w u) = Q_w(S^n u) \quad (\forall n \in \N).
+\end{equation}
+Consequently, for any $\lambda > 0$, the Perron-rescaled operator $\TOS/\lambda$ on $(\C^{\Sigma_L},\langle\cdot,\cdot\rangle_{\mathrm{site}})$ is unitarily conjugate via $Q_w$ to $\That = S/\lambda$ on $(\C^{\Sigma_L},\langle\cdot,\cdot\rangle_{\ell^2})$, and preserves $\R^{\Sigma_L}$ identically.
+\end{theorem}
+\begin{proof}
+Per configuration $\sigma \in \Sigma_L$, $\frac{\overline{\sqrt{w(\sigma)}u_\sigma}\sqrt{w(\sigma)}v_\sigma}{w(\sigma)} = \overline{u_\sigma} v_\sigma$, yielding $\langle Q_w u, Q_w v\rangle_{\mathrm{site}} = \langle u, v\rangle_{\ell^2}$. For the intertwining,
+\[
+  (\TOS Q_w u)_\sigma = w(\sigma)\sum_\tau K_\beta(\sigma,\tau)\sqrt{w(\tau)}\,u_\tau
+  = \sqrt{w(\sigma)}\sum_\tau \bigl(\sqrt{w(\sigma)}K_\beta(\sigma,\tau)\sqrt{w(\tau)}\bigr)u_\tau
+  = (Q_w S u)_\sigma.
+\]
+Induction on $n$ gives $\TOS^n(Q_w u) = Q_w(S^n u)$. All three identities are machine-checked in Lean (\texttt{siteForm\_qEmbed}, \texttt{transferOp\_qEmbed}, \texttt{transferOp\_iterate\_qEmbed}).
+\end{proof}
+
+\subsection{Sharp $\beta \ge 0$ dichotomy for bond reflection positivity}
+
+A key objection to v1 was that theorems labelled \texttt{os\_reconstruction\_*} quantified over all $\beta \in \R$ even though bond reflection positivity fails when $\beta < 0$. The following theorem pins down the exact boundary.
+
+\begin{theorem}[Sharp reflection-positivity dichotomy; Lean Thm~12]
+\label{thm:rp-dichotomy}
+For every $L \ge 1$ and $\gamma \in \R$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item The temporal kernel $K_{\beta,L} = \bigotimes_{i=1}^L \begin{pmatrix} e^\beta & e^{-\beta} \\ e^{-\beta} & e^\beta \end{pmatrix}$ has exact eigenvalues $(2\cosh\beta)^{L-k}(2\sinh\beta)^k$ with multiplicity $\binom{L}{k}$ for $k = 0,1,\dots,L$.
+\item Bond reflection positivity ($\langle F, F\rangle_{\mathrm{OS,bond}} \ge 0$ for all $F \in \mathcal{A}_k$), positivity of $\TOS$ in $\langle\cdot,\cdot\rangle_{\mathrm{site}}$, and positivity $0 \preceq \That \preceq I$ (with self-adjoint OS Hamiltonian $H := -\log \That \succeq 0$ when $\beta > 0$) hold \textbf{if and only if} $\beta \ge 0$.
+\item Whenever $\beta < 0$, the observable $u_-(\sigma) := \sigma_1 \in \R^{\Sigma_L}$ satisfies
+\begin{equation}
+\label{eq:rp-obstruction}
+  \langle u_-, K_{\beta,L} u_-\rangle_{\ell^2}
+  = \langle Q_w u_-, \TOS Q_w u_-\rangle_{\mathrm{site}}
+  = 2^L (2\cosh\beta)^{L-1}(2\sinh\beta) < 0,
+\end{equation}
+so bond reflection positivity fails strictly at every $\beta < 0$ and every $L \ge 1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Each $2\times 2$ factor $K_{\beta,1} = \begin{pmatrix} e^\beta & e^{-\beta} \\ e^{-\beta} & e^\beta \end{pmatrix}$ has orthogonal eigenvectors $(1,1)^T$ with eigenvalue $e^\beta + e^{-\beta} = 2\cosh\beta > 0$ and $(1,-1)^T$ with eigenvalue $e^\beta - e^{-\beta} = 2\sinh\beta$. Taking the $L$-fold tensor product gives~(i). Since $S = Q_w K_{\beta,L} Q_w$ is congruent to $K_{\beta,L}$ by the invertible diagonal matrix $Q_w$, Sylvester's law of inertia implies $S \succeq 0 \iff K_{\beta,L} \succeq 0 \iff 2\sinh\beta \ge 0 \iff \beta \ge 0$, and by Theorem~\ref{thm:unitary}, $\TOS \succeq 0 \iff S \succeq 0 \iff \That = S/\lambda \succeq 0$. Moreover $\|\That\|_{\mathrm{op}} = 1$ since $\lambda$ is the Perron eigenvalue of the symmetric positive matrix $S$, so $0 \preceq \That \preceq I$ holds iff $\beta \ge 0$, proving~(ii). For~(iii), $u_- = (1,-1)^T \otimes (1,1)^T \otimes \cdots \otimes (1,1)^T$ is an eigenvector of $K_{\beta,L}$ with eigenvalue $(2\cosh\beta)^{L-1}(2\sinh\beta)$ and squared norm $2^L$, giving~\eqref{eq:rp-obstruction} (machine-checked for $L=1$ in Lean Theorem~\texttt{bondForm\_beta\_neg\_obstruction\_L1} and verified symbolically for $L=1,2,3$ in Suite~2 of \texttt{exact\_verify.py}).
+\end{proof}
+
+\begin{remark}[Strict scope separation]
+Henceforth we distinguish clearly between: (a) the \emph{algebraic transfer-operator and Dobrushin-gap layer} (Theorems~\ref{thm:dobrushin-gap}--\ref{thm:bulk-limit}), which depends only on $|\beta|,|\gamma|$ and holds for all $(\beta,\gamma)$ in the Dobrushin window $2\tanh|\beta|+2\tanh|\gamma| \le \alpha < 1$; and (b) the \emph{Osterwalder--Schrader reflection-positive interpretation} ($\TOS \succeq 0$, $0 \preceq \That \preceq I$, positive OS Hamiltonian $H = -\log\That$), which holds exclusively on the half-window $\beta \ge 0$ (see Figure~\ref{fig:dobrushin}(a)).
+\end{remark}
+
+\section{Self-Contained Proof of the Volume-Uniform Dobrushin Spectral Gap}
+\label{sec:dobrushin}
+
+In v1, the sole analytic input supplying a volume-uniform spectral gap was imported from an unpublished external file. Classical Dobrushin uniqueness theory~\cite{Dobrushin1968,Simon1993,Georgii2011} controls single-site conditional oscillations on arbitrary finite graphs. Here we provide a complete, elementary, self-contained proof directly on the finite strip $\Lambda_{L,M_1,M_2} = \{1,\dots,L\} \times \{-M_1,\dots,N+M_2\}$, which furthermore sharpens the contraction rate from $\alpha$ to $r_*(\beta,\gamma) = \frac{2\tanh|\beta|}{1-2\tanh|\gamma|} \le \alpha$.
+
+\subsection{Exact single-site interdependence and elementary oscillation contraction}
+
+Let $\Lambda = \{1,\dots,L\} \times \{-M_1,\dots,N+M_2\}$ with nearest-neighbor edge set $\mathcal{E}_\Lambda$ (spatial edges from $E_L$ on each slice $t$ with coupling $\gamma$, and temporal edges $\{(i,t),(i,t+1)\}$ with coupling $\beta$). Let $\mu = \mu_{L,M_1,M_2}$ be the normalised Gibbs probability measure on $\{-1,+1\}^\Lambda$ with Hamiltonian $-\sum_{\{x,y\}\in\mathcal{E}_\Lambda} J_{xy} \sigma_x \sigma_y$, where $J_{xy} \in \{\gamma,\beta\}$.
+
+For each site $x \in \Lambda$ and configuration $\sigma \in \{-1,+1\}^\Lambda$, the single-site heat-bath conditional probability of $+1$ given $\sigma_{\Lambda\setminus\{x\}}$ is
+\begin{equation}
+\label{eq:heatbath}
+  p_x(\sigma) := \mu(\sigma_x = +1 \mid \sigma_{\Lambda\setminus\{x\}})
+  = \frac{1}{1 + e^{-2 h_x(\sigma)}} = \frac{1}{2}\bigl(1 + \tanh h_x(\sigma)\bigr),
+  \qquad h_x(\sigma) := \sum_{y \sim x} J_{xy}\sigma_y.
+\end{equation}
+For any function $F : \{-1,+1\}^\Lambda \to \R$, define its single-site oscillation at $y \in \Lambda$ by
+\[
+  \delta_y(F) := \max_{\sigma \in \{-1,+1\}^\Lambda} \bigl|F(\sigma^{y,+}) - F(\sigma^{y,-})\bigr|,
+\]
+where $\sigma^{y,\pm}$ agrees with $\sigma$ off $y$ and has spin $\pm 1$ at $y$, and define the single-site heat-bath resampling operator
+\[
+  (\Gamma_x F)(\sigma) := p_x(\sigma)\, F(\sigma^{x,+}) + (1 - p_x(\sigma))\, F(\sigma^{x,-}).
+\]
+
+\begin{lemma}[Exact Dobrushin matrix and two-line oscillation contraction; Lean Thm~28]
+\label{lem:osc-contraction}
+Define the symmetric nonnegative $|\Lambda|\times|\Lambda|$ interdependence matrix $C_{x,y} := \tanh|J_{xy}|$ if $\{x,y\} \in \mathcal{E}_\Lambda$ and $C_{x,y} := 0$ otherwise. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item For all $x, y \in \Lambda$ and $\sigma,\sigma' \in \{-1,+1\}^\Lambda$ agreeing off $y$, $|p_x(\sigma) - p_x(\sigma')| \le C_{x,y}$ (sharp at $h = 0$).
+\item For every $F : \{-1,+1\}^\Lambda \to \R$ and $x \in \Lambda$,
+\begin{equation}
+\label{eq:gamma-osc}
+  \delta_x(\Gamma_x F) = 0,
+  \qquad
+  \delta_y(\Gamma_x F) \le \delta_y(F) + C_{x,y}\,\delta_x(F) \quad (\forall y \neq x).
+\end{equation}
+\item Every row and column sum of $C$ obeys $\sum_{y \in \Lambda} C_{x,y} \le 2\tanh|\gamma| + 2\tanh|\beta| \le \alpha$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~(i), if $y \not\sim x$ then $h_x(\sigma) = h_x(\sigma')$ so $|p_x(\sigma)-p_x(\sigma')|=0$. If $y \sim x$, let $h := \sum_{z \sim x,\, z \neq y} J_{xz}\sigma_z$; then $|h_x(\sigma)-h_x(\sigma')| = 2|J_{xy}|$ and
+\[
+  |p_x(\sigma) - p_x(\sigma')|
+  = \frac{1}{2}\bigl|\tanh(h + J_{xy}) - \tanh(h - J_{xy})\bigr|
+  = \frac{\sinh(2|J_{xy}|)}{\cosh(2h) + \cosh(2J_{xy})}
+  \le \frac{\sinh(2|J_{xy}|)}{1 + \cosh(2J_{xy})}
+  = \tanh|J_{xy}| = C_{x,y},
+\]
+since $\cosh(2h) \ge 1$ (verified symbolically in Suite~6 of \texttt{exact\_verify.py}). For~(ii), $(\Gamma_x F)(\sigma)$ does not depend on $\sigma_x$, so $\delta_x(\Gamma_x F) = 0$. For $y \neq x$ and $\sigma,\sigma'$ differing only at $y$, write $p = p_x(\sigma)$, $q = p_x(\sigma')$, $f_1 = F(\sigma^{x,+})$, $f_2 = F((\sigma')^{x,+})$, $g_1 = F(\sigma^{x,-})$, $g_2 = F((\sigma')^{x,-})$. The exact algebraic identity
+\[
+  \bigl(p f_1 + (1-p) g_1\bigr) - \bigl(q f_2 + (1-q) g_2\bigr)
+  = p(f_1 - f_2) + (1-p)(g_1 - g_2) + (p - q)(f_2 - g_2)
+\]
+together with $p \in [0,1]$, $|f_1-f_2| \le \delta_y(F)$, $|g_1-g_2| \le \delta_y(F)$, $|f_2-g_2| \le \delta_x(F)$, and $|p-q| \le C_{x,y}$ yields $|(\Gamma_x F)(\sigma) - (\Gamma_x F)(\sigma')| \le \delta_y(F) + C_{x,y}\delta_x(F)$ (machine-checked in Lean Theorem~\texttt{dobrushin\_single\_site\_osc\_bound}). Part~(iii) follows immediately from symmetry $C_{x,y}=C_{y,x}$ and maximum spatial/temporal degrees $\le 2$.
+\end{proof}
+
+\subsection{Partial-sweep Glauber convergence and sharp temporal decay}
+
+Fix $N \ge 1$ and partition $\Lambda = U \sqcup B$, where $B := \{1,\dots,L\} \times \{N\}$ is slice $N$ and $U := \Lambda \setminus B$ is nonempty. Define the partial random-scan Glauber operator $G_U := \frac{1}{|U|} \sum_{x \in U} \Gamma_x$. For any slice observable $f : \Sigma_L \to \R$, set $F_0(\sigma) := f(\sigma^{(0)})$ and $F_{k+1} := G_U F_k$ ($k \in \N$).
+
+\begin{lemma}[Weighted Dobrushin covariance decay on finite slabs]
+\label{lem:slab-cov}
+Suppose $2\tanh|\beta| + 2\tanh|\gamma| \le \alpha < 1$, and let $\kappa > 0$ be any rate such that
+\begin{equation}
+\label{eq:theta-cond}
+  \theta := 2\tanh|\gamma| + 2\tanh|\beta|\, e^{\kappa} < 1.
+\end{equation}
+Then for every $L \ge 1$, every $M_1, M_2 \ge 0$, every $N \ge 1$, and all observables $f, g : \Sigma_L \to \R$,
+\begin{equation}
+\label{eq:slab-cov}
+  \bigl|\mathrm{Cov}_{\mu_{L,M_1,M_2}}\bigl(f(\sigma^{(0)}),\, g(\sigma^{(N)})\bigr)\bigr|
+  \;\le\; \frac{\theta}{1 - \theta}\, \|g\|_\infty \Bigl(\sum_{i=1}^L \delta_i(f)\Bigr)\, e^{-\kappa N}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $v^{(k)}_U := (\delta_x(F_k))_{x \in U}$ and $v^{(k)}_B := (\delta_y(F_k))_{y \in B}$ as row vectors, and let $C_{UU}, C_{UB}$ be the corresponding blocks of $C$. Averaging~\eqref{eq:gamma-osc} over $x \in U$ (noting $C_{x,x} = 0$) gives entrywise
+\[
+  v^{(k+1)}_U \le v^{(k)}_U A, \qquad v^{(k+1)}_B \le v^{(k)}_B + \frac{1}{|U|} v^{(k)}_U C_{UB},
+\]
+where $A := (1 - \frac{1}{|U|}) I_U + \frac{1}{|U|} C_{UU} \ge 0$. Because $C$ is symmetric with row/column sums $\le \alpha < 1$, every column sum of $A$ is at most $\eta := 1 - \frac{1-\alpha}{|U|} < 1$. Hence $\|v^{(k)}_U\|_\infty \le \eta^k \|v^{(0)}_U\|_\infty \to 0$ as $k \to \infty$. On the other hand, for every fixed $\tau \in \Sigma_L$, the conditional Gibbs measure $\mu(\cdot \mid \sigma^{(N)} = \tau)$ is invariant under every $\Gamma_x$ ($x \in U$), so $\E_\mu[F_k \mid \sigma^{(N)} = \tau] = \E_\mu[F_0 \mid \sigma^{(N)} = \tau] =: \phi(\tau)$ for all $k \ge 0$. Because $\mathrm{osc}_{\sigma_U} F_k(\cdot,\tau) \le |U|\,\|v^{(k)}_U\|_\infty \to 0$, $F_k(\sigma_U,\tau) \to \phi(\tau)$ uniformly on $\{-1,+1\}^\Lambda$.
+
+Summing the $B$-block recursion from $k=0$ to $K-1$ using $v^{(0)}_B = 0$ (since $N \ge 1$) yields
+\[
+  v^{(K)}_B \le v^{(0)}_U \Bigl(\frac{1}{|U|} \sum_{k=0}^{K-1} A^k\Bigr) C_{UB}
+  \xrightarrow{K\to\infty} v^{(0)}_U \bigl(|U|\,(I_U - C_{UU})^{-1} \tfrac{1}{|U|}\bigr) C_{UB}
+  = v^{(0)}_U \sum_{m=0}^\infty C_{UU}^m C_{UB}.
+\]
+Passing to $K \to \infty$ gives $\delta_{(j,N)}(\phi) \le \sum_{i=1}^L \delta_i(f) \sum_{m=0}^\infty (C_{UU}^m C_{UB})_{(i,0),(j,N)} \le \sum_{i=1}^L \delta_i(f) \sum_{k=1}^\infty (C^k)_{(i,0),(j,N)}$, since $0 \le C_{UU}, C_{UB} \le C$ entrywise.
+
+Now weight each site $x = (i,t) \in \Lambda$ by $h(x) := e^{\kappa |t|}$. Every spatial neighbor has $|t(y)| = |t(x)|$, and every temporal neighbor has $|t(y)| \le |t(x)| + 1$, so $(C h)(x) \le (2\tanh|\gamma| + 2\tanh|\beta|\, e^{\kappa}) h(x) = \theta h(x)$ for all $x \in \Lambda$. By induction, $(C^k h)(x) \le \theta^k h(x)$ for all $k \ge 0$. Evaluating at $x = (i,0)$ (where $h(x)=1$) and restricting the sum to $y = (j,N)$ (where $h(y) = e^{\kappa N}$) yields
+\[
+  e^{\kappa N} \sum_{j=1}^L \sum_{k=1}^\infty (C^k)_{(i,0),(j,N)}
+  \le \sum_{k=1}^\infty (C^k h)(i,0)
+  \le \sum_{k=1}^\infty \theta^k = \frac{\theta}{1 - \theta}.
+\]
+Summing $\delta_{(j,N)}(\phi)$ over $j=1,\dots,L$ gives $\mathrm{osc}(\phi) \le \frac{\theta}{1-\theta} (\sum_{i=1}^L \delta_i(f)) e^{-\kappa N}$. Finally, since $\E_\mu[\phi(\sigma^{(N)})] = \E_\mu[f(\sigma^{(0)})]$, we have $|\phi(\tau) - \E_\mu[\phi]| \le \mathrm{osc}(\phi)$ for every $\tau \in \Sigma_L$, and
+\[
+  \bigl|\mathrm{Cov}_\mu\bigl(f(\sigma^{(0)}), g(\sigma^{(N)})\bigr)\bigr|
+  = \bigl|\E_\mu\bigl[(\phi(\sigma^{(N)}) - \E_\mu[\phi])\, g(\sigma^{(N)})\bigr]\bigr|
+  \le \|g\|_\infty\,\mathrm{osc}(\phi),
+\]
+proving~\eqref{eq:slab-cov}.
+\end{proof}
+
+\subsection{Volume-uniform spectral gap via spectral radius extraction}
+
+At any fixed $L \ge 1$, the symmetric matrix $S_{\beta,\gamma,L}$ has strictly positive entries; by the Perron--Frobenius theorem it has a unique largest eigenvalue $\lambda_L > 0$ (simple, with $|\mu| < \lambda_L$ for every other eigenvalue $\mu$) and a unique unit eigenvector $\Omega_L \in \R^{\Sigma_L}$ with strictly positive entries $\Omega_L(\sigma) > 0$ and $\|\Omega_L\|_2 = 1$. Thus $\That_L = S_{\beta,\gamma,L}/\lambda_L$ satisfies $\That_L \Omega_L = \Omega_L$ and $\That_L^T = \That_L$.
+
+\begin{theorem}[Self-contained sharp volume-uniform spectral gap; Lean Thm~29]
+\label{thm:dobrushin-gap}
+Let $\beta,\gamma \in \R$ and $\alpha \in (0,1)$ satisfy $2\tanh|\beta| + 2\tanh|\gamma| \le \alpha < 1$. Define
+\begin{equation}
+\label{eq:r-star}
+  r_*(\beta,\gamma) := \frac{2\tanh|\beta|}{1 - 2\tanh|\gamma|}.
+\end{equation}
+Then $0 \le r_*(\beta,\gamma) \le \alpha < 1$ (strictly $r_*(\beta,\gamma) < \alpha$ whenever $\gamma \neq 0$), and for \textbf{every} spatial extent $L \ge 1$ (under either open or periodic spatial boundary conditions),
+\begin{equation}
+\label{eq:uniform-gap}
+  \bigl\|\That_L - |\Omega_L\rangle\langle\Omega_L|\bigr\|_{\mathrm{op}}
+  \;\le\; r_*(\beta,\gamma) \;\le\; \alpha \;<\; 1.
+\end{equation}
+In particular, with $m_*(\beta,\gamma) := -\log r_*(\beta,\gamma) \ge -\log\alpha > 0$ (and $m_* = +\infty$ when $\beta = 0$), one single mass lower bound $m_* > 0$ governs every spatial extent $L \ge 1$.
+\end{theorem}
+\begin{proof}
+The algebraic inequalities $0 \le r_*(\beta,\gamma) \le \alpha < 1$ and $r_* < \alpha$ for $\gamma \neq 0$ follow from $2\tanh|\beta| \le \alpha - 2\tanh|\gamma| \le \alpha(1 - 2\tanh|\gamma|)$ (machine-checked in Lean Theorem~\texttt{dobrushin\_sharp\_rate\_le\_alpha}).
+
+If $\beta = 0$, then $K_{0,L}(\sigma,\tau) \equiv 1$, so $S_{0,\gamma,L} = |s_{\gamma,L}\rangle\langle s_{\gamma,L}|$ has rank $1$, $\That_L = |\Omega_L\rangle\langle\Omega_L|$, and $\|\That_L - |\Omega_L\rangle\langle\Omega_L|\|_{\mathrm{op}} = 0 = r_*(0,\gamma)$.
+
+Now assume $\beta \neq 0$, fix $L \ge 1$, and set $S_\perp := \That_L - |\Omega_L\rangle\langle\Omega_L|$. Because $S_\perp$ is real symmetric, $\|S_\perp\|_{\mathrm{op}} = |\mu_*|$ for some eigenvalue $\mu_*$ of $S_\perp$ with unit eigenvector $v \in \Omega_L^\perp$ ($\|v\|_2 = 1$, $\langle\Omega_L, v\rangle = 0$). Because $\Omega_L(\sigma) > 0$ everywhere on the finite set $\Sigma_L$, we may define $f(\sigma) := v(\sigma)/\Omega_L(\sigma)$. By Theorem~\ref{thm:bulk-limit} below (which at fixed $L$ uses only the finite-$L$ Perron--Frobenius gap $\rho_L < 1$), for every $N \ge 1$,
+\[
+  \lim_{M_1,M_2 \to \infty} \mathrm{Cov}_{\mu_{L,M_1,M_2}}\bigl(f(\sigma^{(0)}),\, f(\sigma^{(N)})\bigr)
+  = \langle U_{\Omega_L} f,\, \That_L^N U_{\Omega_L} f\rangle - \langle\Omega_L, U_{\Omega_L} f\rangle^2
+  = \langle v,\, S_\perp^N v\rangle,
+\]
+where $(U_{\Omega_L} f)_\sigma := \Omega_L(\sigma) f(\sigma) = v(\sigma)$. Fix any $\theta \in (2\tanh|\beta|+2\tanh|\gamma|,\, 1)$ and choose $\kappa(\theta) > 0$ so that $2\tanh|\gamma| + 2\tanh|\beta|\, e^{\kappa(\theta)} = \theta$, i.e.\ $e^{-\kappa(\theta)} = \frac{2\tanh|\beta|}{\theta - 2\tanh|\gamma|}$. Passing to $M_1, M_2 \to \infty$ in Lemma~\ref{lem:slab-cov} and setting $N = 2k$ ($k \ge 1$) gives
+\[
+  \|S_\perp\|_{\mathrm{op}}^{2k}
+  = |\mu_*|^{2k}
+  = \langle v,\, S_\perp^{2k} v\rangle
+  \le C(L,v,\theta)\, e^{-\kappa(\theta)(2k)},
+  \qquad C(L,v,\theta) := \frac{\theta}{1-\theta}\|f\|_\infty \sum_{i=1}^L \delta_i(f) < \infty.
+\]
+Taking $(2k)$-th roots and letting $k \to \infty$ kills $C(L,v,\theta)^{1/(2k)} \to 1$, yielding $\|S_\perp\|_{\mathrm{op}} \le e^{-\kappa(\theta)} = \frac{2\tanh|\beta|}{\theta - 2\tanh|\gamma|}$. Letting $\theta \uparrow 1$ yields~\eqref{eq:uniform-gap}.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_dobrushin_gap_comparison.pdf}
+  \caption{(a)~Phase diagram in $(\beta,\gamma)$ separating the full OS reflection-positive Dobrushin half-window ($\beta \ge 0$, $\alpha < 1$, green) from the algebraic-gap-only half-window ($\beta < 0$, $\alpha < 1$, orange), with the rational witness $(\frac{1}{10},\frac{1}{10})$. (b)~Along the diagonal $\beta=\gamma$, exact finite-$L$ subleading eigenvalue ratios $|\lambda_2/\lambda_1|$ ($L=1,2,4,6$) lie well below our sharp volume-uniform bound $r_* = \frac{2\tanh\beta}{1-2\tanh\beta}$, which strictly improves upon the naive Dobrushin ceiling $\alpha = 4\tanh\beta$.}
+  \label{fig:dobrushin}
+\end{figure}
+
+\section{Exact Gibbs Identification, Mixed Clustering, and Six-Term Bound}
+\label{sec:exact-bridge}
+
+The connection between raw Gibbs sums and powers of $\That$ consists of exact algebraic identities valid for \emph{all} $\beta,\gamma \in \R$ and \emph{all} $\lambda \neq 0$, prior to invoking any spectral bound.
+
+\begin{theorem}[Exact Gibbs path-sum, partition, and bulk-slab identities; Lean Thms~8--11]
+\label{thm:gibbs-identities}
+For every $L \ge 1$, $\beta,\gamma \in \R$, $\lambda \neq 0$, $N, M_1, M_2 \in \N$, and real observables $A, B, f, g : \Sigma_L \to \R$, with $q_A := Q_w A$, $q_B := Q_w B$, $q_1 := Q_w \1$, and $(M_f u)_\sigma := f(\sigma) u_\sigma$:
+\begin{align}
+  S_N(A, B) &= \lambda^N \langle q_A,\, \That^N q_B\rangle_{\ell^2}, \label{eq:B1}\\
+  Z_N &= \lambda^N \langle q_1,\, \That^N q_1\rangle_{\ell^2}, \label{eq:B2}\\
+  \mathrm{bulkGibbsSum}(M_1, N, M_2; f, g)
+  &= \lambda^{M_1+N+M_2} \langle \That^{M_1} q_1,\, M_f \That^N M_g \That^{M_2} q_1\rangle_{\ell^2}. \label{eq:bulk-id}
+\end{align}
+\end{theorem}
+\begin{proof}
+Define recursively $V_0(B)(\sigma) := w(\sigma) B(\sigma)$ and $V_{N+1}(B)(\sigma) := w(\sigma)\sum_\tau K_\beta(\sigma,\tau) V_N(B)(\tau)$, so $S_N(A,B) = \langle A, V_N(B)\rangle_{\ell^2}$. Induction on $N$ shows $V_N(B) = Q_w(S^N Q_w B) = \lambda^N Q_w(\That^N Q_w B)$, whence $\langle A, V_N(B)\rangle = \lambda^N \langle Q_w A, \That^N Q_w B\rangle$, giving~\eqref{eq:B1} and~\eqref{eq:B2}. For~\eqref{eq:bulk-id}, splitting the path sum at slices $t=0$ and $t=N$ divides out the duplicated slice weights $w(\sigma^{(0)})$ and $w(\sigma^{(N)})$ and uses symmetry of $\That^{M_1}$. All three identities are machine-checked over arbitrary ordered fields in Lean (\texttt{gibbsPathSum\_eq\_inner\_pow}, \texttt{gibbsPartition\_eq\_inner\_pow}, \texttt{bulkGibbs\_exact\_identity}) and verified against brute-force configuration sums in Suite~1 of \texttt{exact\_verify.py}.
+\end{proof}
+
+\begin{definition}[\texttt{VacuumTransfer} structure]
+\label{def:vt}
+A finite-dimensional \emph{vacuum transfer system} $(T,\Omega)$ on $\R^m$ consists of a symmetric matrix $T \in \R^{m\times m}$ ($T^T = T$) and a unit fixed vector $\Omega \in \R^m$ ($\|\Omega\|_2 = 1$, $T\Omega = \Omega$). Its projected operator is $S_\perp := T - |\Omega\rangle\langle\Omega|$.
+\end{definition}
+
+\begin{theorem}[Mixed clustering (incl.\ $n=0$) and division-free six-term bound; Lean Thms~13--17]
+\label{thm:mixed-six}
+Let $(T,\Omega)$ be a \texttt{VacuumTransfer} system with $\|S_\perp\|_{\mathrm{op}} \le r$ ($r \ge 0$). Then:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item \emph{Spectral decomposition and contraction:} For all $n \in \N$ and $v \in \R^m$, $T^n v = \langle\Omega,v\rangle\Omega + S_\perp^n(v - \langle\Omega,v\rangle\Omega)$ with $\langle\Omega, S_\perp^n v_\perp\rangle = 0$ and $\|S_\perp^n w\|_2 \le r^n \|w\|_2$. If $r \le 1$, then $\|T^n w\|_2 \le \|w\|_2$.
+\item \emph{Mixed connected bound (including $n=0$):} For all $u, v \in \R^m$ and all $n \in \N$,
+\begin{equation}
+\label{eq:mixed}
+  \bigl|\langle u,\, T^n v\rangle - \langle\Omega,u\rangle\langle\Omega,v\rangle\bigr| \;\le\; \|u\|_2 \|v\|_2\, r^n.
+\end{equation}
+\item \emph{Division-free six-term bound:} If $0 \le r \le 1$, then writing $F(u,v) := \langle u, T^N v\rangle$, for all $q_A, q_B, q_1 \in \R^m$ and all $N \in \N$,
+\begin{equation}
+\label{eq:sixterm}
+  \bigl|F(q_1,q_1) F(q_A,q_B) - F(q_A,q_1) F(q_1,q_B)\bigr|
+  \;\le\; 6\,\|q_A\|_2 \|q_B\|_2 \|q_1\|_2^2\, r^N.
+\end{equation}
+In particular, in the Dobrushin window with $r = r_*(\beta,\gamma) \le \alpha < 1$, for every $L \ge 1$ and $N \in \N$,
+\begin{equation}
+\label{eq:gibbs-six}
+  \bigl|Z_N S_N(A,B) - S_N(A,\1) S_N(\1,B)\bigr|
+  \;\le\; \lambda_L^{2N}\, 6\,\|q_A\|_2 \|q_B\|_2 \|q_1\|_2^2\, r_*^N.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~(i) follows by induction on $n$ using $T\Omega = \Omega$ and $T^T = T$, plus Pythagoras $\|v_\perp\|_2 \le \|v\|_2$. For~(ii), $\langle u, T^n v\rangle - \langle\Omega,u\rangle\langle\Omega,v\rangle = \langle u_\perp, S_\perp^n v_\perp\rangle$ holds for all $n \ge 0$ (including $n = 0$), so Cauchy--Schwarz and Pythagoras yield~\eqref{eq:mixed}. For~(iii), set $a=\langle\Omega,q_A\rangle$, $b=\langle\Omega,q_B\rangle$, $c=\langle\Omega,q_1\rangle$, and $E(u,v) = F(u,v) - \langle\Omega,u\rangle\langle\Omega,v\rangle$. The exact ring identity
+\[
+  F(q_1,q_1)F(q_A,q_B) - F(q_A,q_1)F(q_1,q_B)
+  = c^2 E_{AB} + ab E_{11} + E_{11}E_{AB} - cb E_{A1} - ac E_{1B} - E_{A1}E_{1B}
+\]
+cancels the pure vacuum term $a b c^2$ identically; bounding each of the six remaining terms via~\eqref{eq:mixed}, Cauchy--Schwarz ($|a|\le\|q_A\|_2$, etc.), and $r^N \le 1$ yields~\eqref{eq:sixterm}, and multiplying by $\lambda_L^{2N}$ via Theorem~\ref{thm:gibbs-identities} gives~\eqref{eq:gibbs-six}. All steps are machine-checked in Lean Theorems~13--17.
+\end{proof}
+
+\section{Positive-Cone Denominator Floors, Normalised Gibbs Clustering, and Limit State}
+\label{sec:cone}
+
+To divide~\eqref{eq:gibbs-six} by $Z_N^2$ without losing uniformity in the time depth $N$, we need a strictly positive lower bound on $\langle q_1, \That^N q_1\rangle$ independent of $N$. Writing $q_1 = \langle\Omega, q_1\rangle \Omega + q_1^\perp$ gives
+\[
+  \langle q_1, \That^N q_1\rangle = \langle\Omega, q_1\rangle^2 + \langle q_1^\perp, S_\perp^N q_1^\perp\rangle.
+\]
+When $N = 2k$ is even, $S_\perp^{2k} \succeq 0$ so the spectral correction is nonnegative. When $N = 2k+1$ is odd, however, $S_\perp^{2k+1}$ need not be positive semidefinite (and indeed has strictly negative eigenvalues whenever $\beta < 0$; see Figure~\ref{fig:cone-bulk}(a) and Suite~4 of \texttt{exact\_verify.py}). Order-theoretic propagation inside the positive cone resolves all $N$—even and odd—simultaneously.
+
+\begin{theorem}[Positive-cone floors, normalised Gibbs clustering, and vacuum limit; Lean Thms~18--22]
+\label{thm:cone-all}
+Let $M \in \R^{m\times m}$ ($m \ge 1$) be entrywise nonnegative with positive unit fixed vector $\Omega > 0$ ($M\Omega = \Omega$, $\|\Omega\|_2 = 1$).
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item \emph{Cone propagation:} If $c \Omega \le v$ entrywise, then $c\Omega \le M^n v$ entrywise for all $n \in \N$.
+\item \emph{Diagonal and off-diagonal floors:} For any entrywise positive vectors $u, v > 0$, let $c_u := \min_{\sigma} (u_\sigma / \Omega_\sigma) > 0$. Then for every $n \in \N$ (even and odd),
+\begin{equation}
+\label{eq:floors}
+  0 < c_v^2 \le \langle M^n v,\, v\rangle,
+  \qquad
+  0 < c_u \langle\Omega, v\rangle \le \langle M^n u,\, v\rangle.
+\end{equation}
+\item \emph{Normalised Gibbs clustering:} Inside the Dobrushin window ($r_*(\beta,\gamma) \le \alpha < 1$), for every $L \ge 1$ and all real observables $A, B$, $Z_N > 0$ for all $N \in \N$, and with $f_L := \bigl(\min_\sigma (q_1(\sigma)/\Omega_L(\sigma))\bigr)^2 > 0$,
+\begin{equation}
+\label{eq:norm-gibbs}
+  \left|\frac{S_N(A,B)}{Z_N} - \frac{S_N(A,\1)}{Z_N}\frac{S_N(\1,B)}{Z_N}\right|
+  \;\le\; \frac{6\,\|q_A\|_2 \|q_B\|_2 \|q_1\|_2^2}{f_L^2}\, r_*(\beta,\gamma)^N \qquad (\forall N \in \N).
+\end{equation}
+\item \emph{Boundary-independent $N \to \infty$ vacuum limit:} For every $L \ge 1$, every observable $A$, and every strictly positive boundary termination $B > 0$, with $d_{L,B} := c_{q_1}\langle\Omega_L, q_B\rangle > 0$ and $\langle A\rangle_{N,B} := S_N(A,B)/S_N(\1,B)$,
+\begin{equation}
+\label{eq:vac-limit}
+  \left|\langle A\rangle_{N,B} - \frac{\langle\Omega_L, q_A\rangle}{\langle\Omega_L, q_1\rangle}\right|
+  \;\le\; \frac{2\,\|q_A\|_2 \|q_B\|_2 \|q_1\|_2}{d_{L,B}\,\langle\Omega_L, q_1\rangle}\, r_*(\beta,\gamma)^N \qquad (\forall N \in \N).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~(i) is immediate by induction on $n$ since $M \ge 0$ preserves entrywise order and fixes $c\Omega$. Taking the inner product of $c_v\Omega \le M^n v$ with $c_v\Omega \le v$ (using $\|\Omega\|_2^2=1$) and of $c_u\Omega \le M^n u$ with $v > 0$ yields~(ii). For~(iii), $\That_L$ is entrywise positive and $q_1 = \sqrt{w_{\gamma,L}} > 0$, so $Z_N = \lambda_L^N \langle q_1, \That_L^N q_1\rangle \ge \lambda_L^N f_L > 0$, and dividing~\eqref{eq:gibbs-six} by $Z_N^2 \ge \lambda_L^{2N} f_L^2$ cancels $\lambda_L^{2N}$ and yields~\eqref{eq:norm-gibbs}. For~(iv), $\langle A\rangle_{N,B} = \langle q_A, \That_L^N q_B\rangle / \langle q_1, \That_L^N q_B\rangle$ with denominator $\ge d_{L,B} > 0$, and the algebraic identity
+\[
+  \frac{\mathrm{num}}{\mathrm{den}} - \frac{a}{c} = \frac{c(\mathrm{num} - ab) - a(\mathrm{den} - cb)}{\mathrm{den}\cdot c}
+\]
+combined with~\eqref{eq:mixed} gives~\eqref{eq:vac-limit}. Notice $B$ does not appear in the limit $\langle\Omega_L, q_A\rangle / \langle\Omega_L, q_1\rangle$, establishing boundary-condition independence in the time direction for all strictly positive terminations. All five results are machine-checked in Lean Theorems~18--22.
+\end{proof}
+
+\begin{remark}[Honest accounting of $L$-dependence in Theorem~\ref{thm:cone-all}]
+In~\eqref{eq:norm-gibbs} and~\eqref{eq:vac-limit}, the \emph{decay rate} $r_*(\beta,\gamma)$ is strictly independent of $L$, whereas the prefactors retain $L$-dependence through $\|q_1\|_2^2 = \sum_\sigma w_{\gamma,L}(\sigma)$ and the cone floor $f_L$ (which can grow/shrink exponentially in $L$). Removing this $L$-dependence requires switching to the stationary ground-state normalisation constructed next.
+\end{remark}
+
+\section{Doob $h$-Transform Markov Chain, Extent-Free Clustering, and Bulk Gibbs Limit}
+\label{sec:doob}
+
+\begin{definition}[Doob $h$-transform Markov chain and ground-state measure]
+For any \texttt{VacuumTransfer} system $(\That,\Omega)$ with $\That \ge 0$ and $\Omega > 0$, define
+\begin{equation}
+\label{eq:doob}
+  P(\sigma,\tau) := \frac{\That(\sigma,\tau)\,\Omega_\tau}{\Omega_\sigma},
+  \qquad \pi(\sigma) := \Omega_\sigma^2,
+  \qquad (U_\Omega f)_\sigma := \Omega_\sigma f_\sigma,
+  \qquad \E_\pi[f] := \sum_{\sigma \in \Sigma_L} \pi(\sigma) f(\sigma).
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Reversible Markov chain, $L$-uniform clustering, and susceptibility; Lean Thms~23--26]
+\label{thm:doob-all}
+Inside the Dobrushin window $2\tanh|\beta| + 2\tanh|\gamma| \le \alpha < 1$, for every spatial extent $L \ge 1$:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item $P_L$ is entrywise positive, stochastic ($\sum_\tau P_L(\sigma,\tau) = 1$), and reversible for the probability measure $\pi_L = \Omega_L^2$ ($\pi_L(\sigma) P_L(\sigma,\tau) = \pi_L(\tau) P_L(\tau,\sigma)$).
+\item \emph{Intertwining and extent-free $L^2(\pi)$ norm:} $\That_L^N (U_{\Omega_L} f) = U_{\Omega_L}(P_L^N f)$, $\E_{\pi_L}[f \cdot P_L^N g] = \langle U_{\Omega_L} f, \That_L^N U_{\Omega_L} g\rangle$, $\E_{\pi_L}[f] = \langle\Omega_L, U_{\Omega_L} f\rangle$, and $\|U_{\Omega_L} f\|_2 \le \|f\|_\infty$ (with \emph{no} factor depending on $L$).
+\item \emph{Volume-uniform stationary clustering and susceptibility:} For all bounded observables $f, g : \Sigma_L \to \R$ with $|f| \le K_f$, $|g| \le K_g$, every $N \in \N$, and every cut-off $M \in \N$:
+\begin{align}
+  \bigl|\E_{\pi_L}[f \cdot P_L^N g] - \E_{\pi_L}[f]\,\E_{\pi_L}[g]\bigr|
+  &\;\le\; K_f K_g\, r_*(\beta,\gamma)^N, \label{eq:stat-clust}\\
+  \sum_{N=0}^{M-1} \bigl|\E_{\pi_L}[f \cdot P_L^N g] - \E_{\pi_L}[f]\,\E_{\pi_L}[g]\bigr|
+  &\;\le\; \frac{K_f K_g}{1 - r_*(\beta,\gamma)}. \label{eq:susc}
+\end{align}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Stochasticity follows from $\sum_\tau \That_L(\sigma,\tau)\Omega_\tau = \Omega_\sigma$; reversibility follows from $\Omega_\sigma^2 (\That_L(\sigma,\tau)\Omega_\tau/\Omega_\sigma) = \Omega_\sigma \That_L(\sigma,\tau)\Omega_\tau$ and symmetry of $\That_L$; $\sum_\sigma \pi_L(\sigma) = \|\Omega_L\|_2^2 = 1$. The intertwining $\That_L U_{\Omega_L} = U_{\Omega_L} P_L$ cancels $\Omega_\sigma$ entrywise, and $\|U_{\Omega_L} f\|_2^2 = \sum_\sigma \Omega_\sigma^2 f_\sigma^2 \le K_f^2 \sum_\sigma \Omega_\sigma^2 = K_f^2$. Applying~\eqref{eq:mixed} to $u = U_{\Omega_L} f$, $v = U_{\Omega_L} g$ yields~\eqref{eq:stat-clust}, and summing the geometric series $\sum_{N=0}^{M-1} r_*^N \le (1-r_*)^{-1}$ yields~\eqref{eq:susc}. All steps are machine-checked in Lean Theorems~23--26.
+\end{proof}
+
+Finally, we close v1's unproved bulk-Gibbs identification (Remark~10.5 of v1) with an explicit quantitative convergence theorem.
+
+\begin{theorem}[Doubly-extended bulk Gibbs convergence to {$\E_{\pi_L}[f P_L^N g]$}; Lean Thm~27]
+\label{thm:bulk-limit}
+Fix $L \ge 1$ and $N \in \N$, let $\rho_L := \|\That_L - |\Omega_L\rangle\langle\Omega_L|\|_{\mathrm{op}} < 1$ (so $\rho_L \le r_*(\beta,\gamma)$ in the Dobrushin window), let $f_L := (\min_\sigma q_1(\sigma)/\Omega_L(\sigma))^2 > 0$ be the cone floor of Theorem~\ref{thm:cone-all}(ii), and let $f, g : \Sigma_L \to \R$ satisfy $|f| \le K_f$, $|g| \le K_g$. Then for all slab extensions $M_1, M_2 \in \N$, the normalised bulk Gibbs expectation
+\[
+  \E_{\mu_{L,M_1,M_2}}\bigl[f(\sigma^{(0)})\, g(\sigma^{(N)})\bigr]
+  = \frac{\mathrm{bulkGibbsSum}(M_1, N, M_2; f, g)}{\mathrm{bulkGibbsSum}(M_1, N, M_2; \1, \1)}
+\]
+satisfies the explicit quantitative bound
+\begin{equation}
+\label{eq:bulk-conv}
+  \Bigl|\E_{\mu_{L,M_1,M_2}}\bigl[f(\sigma^{(0)})\, g(\sigma^{(N)})\bigr] - \E_{\pi_L}[f \cdot P_L^N g]\Bigr|
+  \;\le\; \frac{K_f K_g \|q_1\|_2^2}{f_L}\Bigl(\rho_L^{M_1} + \rho_L^{M_2} + \rho_L^{M_1+M_2} + \rho_L^{M_1+N+M_2}\Bigr).
+\end{equation}
+In particular, $\lim_{M_1,M_2 \to \infty} \E_{\mu_{L,M_1,M_2}}[f(\sigma^{(0)}) g(\sigma^{(N)})] = \E_{\pi_L}[f \cdot P_L^N g]$ at exponential rate $\rho_L^{\min(M_1,M_2)}$.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:gibbs-identities}, $\lambda_L^{M_1+N+M_2}$ cancels between numerator $\mathrm{Num} := \langle \That_L^{M_1} q_1, M_f \That_L^N M_g \That_L^{M_2} q_1\rangle$ and denominator $\mathrm{Den} := \langle q_1, \That_L^{M_1+N+M_2} q_1\rangle \ge f_L > 0$. Set $a := \langle\Omega_L, q_1\rangle$, $e_1 := S_\perp^{M_1} q_1^\perp$, $e_2 := S_\perp^{M_2} q_1^\perp$, and $E := \E_{\pi_L}[f P_L^N g] = \langle U_{\Omega_L} f, \That_L^N U_{\Omega_L} g\rangle$. Substituting $\That_L^{M_k} q_1 = a\Omega_L + e_k$ ($k=1,2$) gives
+\[
+  \mathrm{Num} - a^2 E
+  = a \langle M_f e_1, \That_L^N U_{\Omega_L} g\rangle
+  + a \langle U_{\Omega_L} f, \That_L^N M_g e_2\rangle
+  + \langle M_f e_1, \That_L^N M_g e_2\rangle.
+\]
+Using $|a| \le \|q_1\|_2$, $\|e_k\|_2 \le \|q_1\|_2 \rho_L^{M_k}$, $\|M_f e_1\|_2 \le K_f \|e_1\|_2$, $\|M_g e_2\|_2 \le K_g \|e_2\|_2$, $\|U_{\Omega_L} f\|_2 \le K_f$, $\|U_{\Omega_L} g\|_2 \le K_g$, and contraction $\|\That_L^N\|_{\mathrm{op}} \le 1$ (Theorem~\ref{thm:mixed-six}(i)), we obtain
+\[
+  |\mathrm{Num} - a^2 E| \le K_f K_g \|q_1\|_2^2 (\rho_L^{M_1} + \rho_L^{M_2} + \rho_L^{M_1+M_2}),
+  \qquad |\mathrm{Den} - a^2| \le \|q_1\|_2^2 \rho_L^{M_1+N+M_2},
+  \qquad |E| \le K_f K_g.
+\]
+Writing $\mathrm{Num}/\mathrm{Den} - E = \bigl((\mathrm{Num} - a^2 E) - (\mathrm{Den} - a^2) E\bigr)/\mathrm{Den}$ and dividing by $\mathrm{Den} \ge f_L$ yields~\eqref{eq:bulk-conv} (machine-checked in Lean Theorem~\texttt{bulk\_gibbs\_stationary\_limit\_bound} and verified exactly in Suite~5 of \texttt{exact\_verify.py}; see Figure~\ref{fig:cone-bulk}(b)).
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_cone_floor_and_bulk_convergence.pdf}
+  \caption{(a)~For $L=2$ at the antiferromagnetic point $e^\beta = 10/11 < 1$, $e^\gamma = 441/400$, the spectral correction $\langle v_\perp, S_\perp^N v_\perp\rangle$ (bars) turns strictly negative at odd time depths $N=1,3,5,7$, whereas the positive-cone floor $c^2$ (green dash-dot) bounds $\langle v, \That^N v\rangle$ uniformly from below for all $N$. (b)~At $e^\beta = 11/10$, $e^\gamma = 441/400$ ($L=2$, $N=1$, $f=\sigma_1$, $g=\sigma_2$), the doubly-extended bulk Gibbs expectation converges exponentially to $\E_\pi[f P^N g]$ strictly inside Theorem~\ref{thm:bulk-limit}'s certified envelope ($r_* = 4962734/21033233$).}
+  \label{fig:cone-bulk}
+\end{figure}
+
+\section{Non-Vacuity, Exact Verification, and Formalization Boundary}
+\label{sec:verification}
+
+\subsection{Decimal-free interacting non-vacuity witness}
+
+\begin{proposition}[Interacting non-vacuity and sharp rational ceilings; Lean Thm~30]
+\label{prop:nonvac}
+At the interacting ferromagnetic point $\beta = \gamma = 1/10$ (where bond reflection positivity holds strictly by Theorem~\ref{thm:rp-dichotomy}):
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt]
+\item Using $1 + x \le e^x$ at $x = -1/5$ yields $4/5 \le e^{-1/5}$, hence $e^{1/5} \le 5/4$, and therefore
+\[
+  0 < \tanh(1/10) = 1 - \frac{2}{e^{1/5} + 1} \le 1 - \frac{2}{5/4 + 1} = \frac{1}{9}.
+\]
+\item Consequently $2\tanh|\beta| + 2\tanh|\gamma| \le 4/9 < 1/2 =: \alpha < 1$, so the Dobrushin window is non-empty at an interacting point.
+\item The sharp volume-uniform spectral rate and susceptibility ceiling satisfy the decimal-free rational bounds
+\[
+  0 < r_*(1/10, 1/10) = \frac{2\tanh(1/10)}{1 - 2\tanh(1/10)} \le \frac{2}{7} < \frac{1}{2},
+  \qquad
+  m_*(1/10, 1/10) \ge \log\!\Bigl(\frac{7}{2}\Bigr) \approx 1.25276,
+  \qquad
+  \frac{1}{1 - r_*} \le \frac{7}{5},
+\]
+improving the certified mass lower bound by $80.7\%$ over the naive $\alpha = 1/2$ rate ($\log 2 \approx 0.69315$).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Part~(i) is elementary real convexity of $\exp$; parts~(ii)--(iii) follow from the rational arithmetic inequalities machine-checked in Lean Theorem~\texttt{nonvacuity\_interacting\_rational\_witness} and verified symbolically in Suite~6 of \texttt{exact\_verify.py}.
+\end{proof}
+
+\subsection{Exact zero-float verification tables}
+
+Tables~\ref{tab:spectra} and~\ref{tab:rp-table} summarize the exact rational and real quadratic-field $\mathbb{Q}(\sqrt{D})$ certificates generated by \texttt{src/exact\_verify.py} (audited zero-float by \texttt{src/ast\_zero\_float\_audit.py}, 7/7 \texttt{pytest -W error} passing in 5.04\,s). Using rational exponential parameters $x = e^\beta \in \mathbb{Q}_{>0}$ and $y = e^\gamma = s_y^2 \in \mathbb{Q}_{>0}$ makes every entry of $w_{\gamma,L}$, $s_{\gamma,L}$, $K_{\beta,L}$, $\TOS$, and $S$ purely rational, placing the exact $L=2$ Perron eigenvalue $\lambda_2$, unnormalized Perron vector, Doob kernel $P$, cone floor $f_L$, and bulk error inside $\mathbb{Q}(\sqrt{D})$ with zero floating-point approximation and zero nested radicals.
+
+\begin{table}[t]
+\centering
+\caption{Exact Dobrushin parameters and finite-$L$ spectral contraction rates certified in Suite~3 of \texttt{src/exact\_verify.py} (exact rational values in \texttt{data/verification\_certificates.json}; 5-digit decimals shown for display).}
+\label{tab:spectra}
+\scriptsize
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Test point} & $(e^\beta, e^\gamma)$ & $\alpha_{\min}$ & $r_*(\beta,\gamma)$ & $m_* = -\log r_*$ & $\rho_{L=1}$ & $\rho_{L=2}$ & $\rho_{L=6}$ \\
+\midrule
+\texttt{weak\_sym} & $(21/20,\, 1681/1600)$ & $0.19619$ & $0.10818$ & $2.22397$ & $0.04875$ & $0.05116$ & $0.05325$ \\
+\texttt{near\_tenth} & $(11/10,\, 441/400)$ & $0.38459$ & $0.23595$ & $1.44415$ & $0.09502$ & $0.10426$ & $0.11297$ \\
+\texttt{antiferro\_beta} & $(10/11,\, 441/400)$ & $0.38459$ & $0.23595$ & $1.44415$ & $0.09502$ & $0.10426$ & $0.11297$ \\
+\texttt{aniso\_strong\_gamma} & $(21/20,\, 121/100)$ & $0.47419$ & $0.15643$ & $1.85516$ & $0.04875$ & $0.05793$ & $0.06796$ \\
+\texttt{aniso\_strong\_beta} & $(6/5,\, 441/400)$ & $0.55520$ & $0.44777$ & $0.80349$ & $0.18033$ & $0.19781$ & $0.21436$ \\
+\midrule
+Exact witness & $\beta = \gamma = 1/10$ & $0.39867$ & $0.24896$ & $1.39045$ & $0.09967$ & $0.10959$ & $0.11899$ \\
+Rational ceiling & $\tanh(1/10) \le 1/9$ & $\le 4/9 < 1/2$ & $\le 2/7 \approx 0.28571$ & $\ge 1.25276$ & --- & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Exact reflection-positivity Rayleigh quotients $\langle u_-, K_{\beta,L} u_-\rangle$ and smallest eigenvalues of $K_{\beta,L}$ verified symbolically in Suite~2 of \texttt{src/exact\_verify.py} for $u_-(\sigma) = \sigma_1$.}
+\label{tab:rp-table}
+\scriptsize
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$L$ & $m = 2^L$ & $\langle u_-, K u_-\rangle$ ($e^\beta = 11/10$) & $\lambda_{\min}(K)$ ($e^\beta = 11/10$) & $\langle u_-, K u_-\rangle$ ($e^\beta = 10/11$) & $\lambda_{\min}(K)$ ($e^\beta = 10/11$) \\
+\midrule
+$1$ & $2$ & $+21/55$ & $+21/110$ & $-21/55$ & $-21/110$ \\
+$2$ & $4$ & $+4641/3025$ & $+441/12100$ & $-4641/3025$ & $-4641/12100$ \\
+$3$ & $8$ & $+1025661/166375$ & $+9261/1331000$ & $-1025661/166375$ & $-1025661/1331000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explicit Lean 4.36.0 formalization boundary}
+
+To make independent inspection unambiguous, Table~\ref{tab:boundary} records the exact boundary between statements proved directly inside the standalone zero-Mathlib Lean~4.36.0 kernel (\texttt{lean/IsingSliceOSGap.lean}, importing only \texttt{Init.Grind.Ring} and \texttt{Init.Grind.Ordered}) and real-analytic facts proved in prose in Sections~\ref{sec:model}--\ref{sec:verification} and cross-checked symbolically in Python/SymPy.
+
+\begin{table}[t]
+\centering
+\caption{Exact formalization boundary between the standalone zero-Mathlib Lean~4.36.0 kernel (30 audited theorems, 0 \texttt{sorry}, 0 \texttt{native\_decide}) and complete prose/SymPy verification.}
+\label{tab:boundary}
+\scriptsize
+\begin{tabular}{@{}p{0.28\linewidth}p{0.44\linewidth}p{0.23\linewidth}@{}}
+\toprule
+\textbf{Component} & \textbf{What is proved} & \textbf{Verification layer} \\
+\midrule
+Finite-dim Euclidean algebra on \texttt{Fin m -> F} & Cauchy--Schwarz, norm-certificate dot bound, Pythagoras orthogonal decomposition (Thms~1--3). & \textbf{Lean~4.36.0} (zero Mathlib) \\
+OS site/bond forms, $Q_w$ dressing, $\TOS$, exact Gibbs \& bulk identities & \texttt{siteForm\_qEmbed}, forced $\TOS = D_w K$, self-adjointness, $S^N = \lambda^N \That^N$, exact $S_N(A,B)$, $Z_N$, and $\mathrm{bulkGibbsSum}$ identities, $L=1$ $\beta<0$ RP obstruction (Thms~4--12). & \textbf{Lean~4.36.0} + Python Suite~1--2 \\
+\texttt{VacuumTransfer} clustering \& 6-term bound & Projected power intertwining, contraction $\|T^n\|\le 1$, mixed clustering incl.\ $n=0$, 6-term bound (Thms~13--17). & \textbf{Lean~4.36.0} \\
+Positive-cone floors, normalised Gibbs decay, limit state & Entrywise cone propagation, diagonal/off-diagonal floors for all $N$, normalised Gibbs clustering, ratio approximation (Thms~18--22). & \textbf{Lean~4.36.0} + Python Suite~4 \\
+Doob $h$-transform Markov chain \& bulk convergence & Stochasticity, reversibility for $\pi=\Omega^2$, intertwining, $\|U_\Omega f\|_2 \le K_f$, stationary clustering, susceptibility, bulk-to-stationary error bound (Thms~23--27). & \textbf{Lean~4.36.0} + Python Suite~3, 5 \\
+Dobrushin contraction algebra \& rational witness & Two-line heat-bath oscillation inequality, $r_* = \frac{2t_\beta}{1-2t_\gamma} \le \alpha$, geometric sum, $\beta=\gamma=1/10 \implies r_* \le 2/7$, susc.\ $\le 7/5$ (Thms~28--30). & \textbf{Lean~4.36.0} + Python Suite~6 \\
+Real transcendental functions, Perron--Frobenius, & $e^x, \tanh x, \log x$, $1+x\le e^x$, Perron--Frobenius existence of $(\lambda_L,\Omega_L)$, $L$-fold tensor spectrum of $K_{\beta,L}$, complex Hermitian extension, partial-sweep matrix limit $K\to\infty$, and $2k$-th root spectral radius limit. & \textbf{Complete prose} (Secs.~\ref{sec:model}--\ref{sec:verification}) + SymPy Suite~2--6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explicit Non-Claims and Limitations}
+\label{sec:nonclaims}
+
+We state item by item what this manuscript does \emph{not} prove:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{No infinite-volume transfer operator or $L \to \infty$ thermodynamic state.} Every operator acts on the finite-dimensional space $\R^{2^L}$ at a fixed spatial extent $L \ge 1$. While Theorem~\ref{thm:doob-all} eliminates all $L$-dependence from both the decay rate $r_*$ and the prefactor $K_f K_g$ in $\pi_L = \Omega_L^2$ (a necessary uniform input for a spatial thermodynamic limit), no inductive limit of slice spaces, compatibility between $\pi_L$ and $\pi_{L+1}$, or infinite-volume state is constructed here.
+\item \textbf{No boundary-condition independence beyond positive time terminations.} Theorem~\ref{thm:cone-all}(iv) proves $N \to \infty$ boundary independence only for strictly positive terminating observables $B > 0$ at fixed $L$; signed terminations and spatial boundary-condition independence as $L \to \infty$ are not proved.
+\item \textbf{No continuum limit, Wightman theory, or Yang--Mills implication.} The lattice spacing never appears, no analytic continuation or relativistic spectrum condition is derived, and no claim is made for non-Abelian gauge theories or the Clay Yang--Mills mass gap problem.
+\item \textbf{Sufficient, not optimal, parameter window.} The Dobrushin condition $2\tanh|\beta|+2\tanh|\gamma| < 1$ is strictly smaller than the exact Onsager high-temperature phase $\sinh(2|\beta|)\sinh(2|\gamma|) < 1$ of the 2D Ising model.
+\end{itemize}
+
+\appendix
+\section{Verbatim Lean 4.36.0 Definitions, 30 Theorem Signatures, and Reproduction}
+\label{app:lean}
+
+The standalone Lean~4.36.0 project in the companion repository (\url{https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2}, tag \texttt{v1.0.0}) compiles with zero Mathlib dependencies using \texttt{leanprover/lean4:v4.36.0}:
+\begin{lstlisting}[language=bash]
+cd lean
+lean -DwarningAsError=true -o IsingSliceOSGap.olean IsingSliceOSGap.lean
+LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean
+cd ..
+python src/ast_zero_float_audit.py && python src/exact_verify.py && pytest -W error -v
+\end{lstlisting}
+Every one of the 30 exported theorems audited by \texttt{lean/AuditAxioms.lean} depends strictly on \texttt{[propext, Classical.choice, Quot.sound]} with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, and zero \texttt{Lean.trustCompiler}.
+
+\paragraph{Core definitions (\texttt{lean/IsingSliceOSGap.lean}).}
+\begin{lstlisting}
+abbrev Vec (F : Type) (m : Nat) := Fin m -> F
+abbrev Mat (F : Type) (m : Nat) := Fin m -> Fin m -> F
+def dot {m : Nat} (u v : Vec F m) : F := finSum m (fun i => u i * v i)
+def matVec {m : Nat} (M : Mat F m) (v : Vec F m) : Vec F m := fun i => finSum m (fun j => M i j * v j)
+def matMul {m : Nat} (A B : Mat F m) : Mat F m := fun i k => finSum m (fun j => A i j * B j k)
+def matPow {m : Nat} (M : Mat F m) : Nat -> Mat F m | 0 => matId m | n + 1 => matMul M (matPow M n)
+def orthProj {m : Nat} (Omega v : Vec F m) : Vec F m := vsub v (vsmul (dot Omega v) Omega)
+def projectedOp {m : Nat} (T : Mat F m) (Omega : Vec F m) : Mat F m := fun i j => T i j - Omega i * Omega j
+def qEmbed {m : Nat} (sw u : Vec F m) : Vec F m := fun i => sw i * u i
+def siteForm {m : Nat} (sw u v : Vec F m) : F := finSum m (fun i => (u i * v i) / (sw i * sw i))
+def bondForm {m : Nat} (K : Mat F m) (u v : Vec F m) : F := dot u (matVec K v)
+def transferOp {m : Nat} (sw : Vec F m) (K : Mat F m) : Mat F m := fun i j => (sw i * sw i) * K i j
+def symKernel {m : Nat} (sw : Vec F m) (K : Mat F m) : Mat F m := fun i j => sw i * K i j * sw j
+def tiltKernel {m : Nat} (sw : Vec F m) (K : Mat F m) (lam : F) : Mat F m := fun i j => symKernel sw K i j / lam
+def gibbsPathVec {m : Nat} (sw : Vec F m) (K : Mat F m) : Nat -> Vec F m -> Vec F m
+  | 0, B => fun i => (sw i * sw i) * B i
+  | N + 1, B => fun i => (sw i * sw i) * finSum m (fun j => K i j * gibbsPathVec sw K N B j)
+def gibbsPathSum {m : Nat} (sw : Vec F m) (K : Mat F m) (N : Nat) (A B : Vec F m) : F := dot A (gibbsPathVec sw K N B)
+def gibbsPartition {m : Nat} (sw : Vec F m) (K : Mat F m) (N : Nat) : F := gibbsPathSum sw K N (constOne m) (constOne m)
+def bulkGibbsSum {m : Nat} (sw : Vec F m) (K : Mat F m) (M1 N M2 : Nat) (f g : Vec F m) : F :=
+  let rightVec := gibbsPathVec sw K M2 (constOne m)
+  let midVec := gibbsPathVec sw K N (fun j => g j * (rightVec j / (sw j * sw j)))
+  gibbsPathSum sw K M1 (constOne m) (fun i => f i * (midVec i / (sw i * sw i)))
+structure VacuumTransfer (F : Type) [Field F] [LE F] [LT F]
+    [Std.IsLinearOrder F] [Std.LawfulOrderLT F] [OrderedRing F] (m : Nat) where
+  T : Mat F m; Omega : Vec F m; symm : forall i j, T i j = T j i; unit : dot Omega Omega = 1; fix : matVec T Omega = Omega
+def groundKernel {m : Nat} (T : Mat F m) (Omega : Vec F m) : Mat F m := fun i j => T i j * Omega j / Omega i
+def stationaryMeasure {m : Nat} (Omega : Vec F m) : Vec F m := fun i => Omega i * Omega i
+def dressVac {m : Nat} (Omega f : Vec F m) : Vec F m := fun i => Omega i * f i
+def expPi {m : Nat} (Omega f : Vec F m) : F := dot (stationaryMeasure Omega) f
+\end{lstlisting}
+
+\paragraph{All 30 audited theorem signatures (\texttt{lean/IsingSliceOSGap.lean}).} Repeated hypothesis binders (such as \texttt{(hgap)} and \texttt{(hK)}) are abbreviated in Theorems~15--27 for typographical conciseness; the unedited machine-checked declarations live verbatim in \texttt{lean/IsingSliceOSGap.lean}.
+\begin{lstlisting}
+-- 1. finSum_cauchy_schwarz
+theorem finSum_cauchy_schwarz {m : Nat} (u v : Vec F m) : dot u v * dot u v <= dot u u * dot v v
+-- 2. abs_dot_le_of_norm_bounds
+theorem abs_dot_le_of_norm_bounds {m : Nat} {u v : Vec F m} {nu nv : F} (hnu : 0 <= nu) (hnv : 0 <= nv) (hu : dot u u <= nu * nu) (hv : dot v v <= nv * nv) : fabs (dot u v) <= nu * nv
+-- 3. pythagoras_orth_decomp
+theorem pythagoras_orth_decomp {m : Nat} {Omega v : Vec F m} (hO : dot Omega Omega = 1) : dot Omega (orthProj Omega v) = 0 /\ dot v v = dot (orthProj Omega v) (orthProj Omega v) + dot Omega v * dot Omega v /\ dot (orthProj Omega v) (orthProj Omega v) <= dot v v
+-- 4. siteForm_qEmbed
+theorem siteForm_qEmbed {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (u v : Vec F m) : siteForm sw (qEmbed sw u) (qEmbed sw v) = dot u v
+-- 5. transferOp_unique_and_selfAdjoint
+theorem transferOp_unique_and_selfAdjoint {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (K : Mat F m) (u v : Vec F m) : siteForm sw u (matVec (transferOp sw K) v) = bondForm K u v /\ ((forall i j, K i j = K j i) -> siteForm sw (matVec (transferOp sw K) u) v = siteForm sw u (matVec (transferOp sw K) v))
+-- 6. transferOp_qEmbed
+theorem transferOp_qEmbed {m : Nat} (sw : Vec F m) (K : Mat F m) (u : Vec F m) : matVec (transferOp sw K) (qEmbed sw u) = qEmbed sw (matVec (symKernel sw K) u)
+-- 7. transferOp_iterate_qEmbed
+theorem transferOp_iterate_qEmbed {m : Nat} (sw : Vec F m) (K : Mat F m) (n : Nat) (u : Vec F m) : matVec (matPow (transferOp sw K) n) (qEmbed sw u) = qEmbed sw (matVec (matPow (symKernel sw K) n) u)
+-- 8. symKernel_pow_eq_smul_tiltKernel_pow
+theorem symKernel_pow_eq_smul_tiltKernel_pow {m : Nat} (sw : Vec F m) (K : Mat F m) {lam : F} (hlam : lam != 0) (N : Nat) (u : Vec F m) : matVec (matPow (symKernel sw K) N) u = vsmul (fpow lam N) (matVec (matPow (tiltKernel sw K lam) N) u)
+-- 9. gibbsPathSum_eq_inner_pow
+theorem gibbsPathSum_eq_inner_pow {m : Nat} (sw : Vec F m) (K : Mat F m) {lam : F} (hlam : lam != 0) (N : Nat) (A B : Vec F m) : gibbsPathSum sw K N A B = fpow lam N * dot (qEmbed sw A) (matVec (matPow (tiltKernel sw K lam) N) (qEmbed sw B))
+-- 10. gibbsPartition_eq_inner_pow
+theorem gibbsPartition_eq_inner_pow {m : Nat} (sw : Vec F m) (K : Mat F m) {lam : F} (hlam : lam != 0) (N : Nat) : gibbsPartition sw K N = fpow lam N * dot (qEmbed sw (constOne m)) (matVec (matPow (tiltKernel sw K lam) N) (qEmbed sw (constOne m)))
+-- 11. bulkGibbs_exact_identity
+theorem bulkGibbs_exact_identity {m : Nat} {sw : Vec F m} (hsw : forall i, sw i != 0) (K : Mat F m) (hK : forall i j, K i j = K j i) {lam : F} (hlam : lam != 0) (M1 N M2 : Nat) (f g : Vec F m) : bulkGibbsSum sw K M1 N M2 f g = fpow lam (M1 + N + M2) * dot (matVec (matPow (tiltKernel sw K lam) M1) (qEmbed sw (constOne m))) (vmul f (matVec (matPow (tiltKernel sw K lam) N) (vmul g (matVec (matPow (tiltKernel sw K lam) M2) (qEmbed sw (constOne m))))))
+-- 12. bondForm_beta_neg_obstruction_L1
+theorem bondForm_beta_neg_obstruction_L1 (a b : F) : let K : Mat F 2 := fun i j => if i = j then a else b; let uMinus : Vec F 2 := fun i => if i.val = 0 then 1 else -1; bondForm K uMinus uMinus = (1 + 1) * (a - b) /\ (a < b -> bondForm K uMinus uMinus < 0) /\ (0 <= a + b -> b <= a -> forall u : Vec F 2, 0 <= bondForm K u u)
+-- 13. projected_pow_intertwine
+theorem projected_pow_intertwine {m : Nat} (vt : VacuumTransfer F m) (v : Vec F m) (n : Nat) : matVec (matPow vt.T n) v = vadd (vsmul (dot vt.Omega v) vt.Omega) (matVec (matPow (projectedOp vt.T vt.Omega) n) (orthProj vt.Omega v)) /\ dot vt.Omega (matVec (matPow (projectedOp vt.T vt.Omega) n) (orthProj vt.Omega v)) = 0
+-- 14. projected_pow_normSq_le
+theorem projected_pow_normSq_le {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr : 0 <= r) (hgap : forall w, dot (matVec (projectedOp vt.T vt.Omega) w) (matVec (projectedOp vt.T vt.Omega) w) <= (r * r) * dot w w) : (forall n w, dot (matVec (matPow (projectedOp vt.T vt.Omega) n) w) (matVec (matPow (projectedOp vt.T vt.Omega) n) w) <= (fpow r n * fpow r n) * dot w w) /\ (r <= 1 -> forall n w, dot (matVec (matPow vt.T n) w) (matVec (matPow vt.T n) w) <= dot w w)
+-- 15. mixed_connCorr_bound
+theorem mixed_connCorr_bound {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr : 0 <= r) (hgap) {u v : Vec F m} {nu nv : F} (hnu : 0 <= nu) (hnv : 0 <= nv) (hu : dot u u <= nu * nu) (hv : dot v v <= nv * nv) (n : Nat) : fabs (dot u (matVec (matPow vt.T n) v) - dot vt.Omega u * dot vt.Omega v) <= nu * nv * fpow r n
+-- 16. six_term_connected_bound
+theorem six_term_connected_bound {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr0 : 0 <= r) (hr1 : r <= 1) (hgap) {qA qB q1 : Vec F m} {nA nB n1 : F} (hnA hnB hn1 hA hB h1) (N : Nat) : fabs (Fop q1 q1 * Fop qA qB - Fop qA q1 * Fop q1 qB) <= nc 6 * nA * nB * (n1 * n1) * fpow r N
+-- 17. gibbs_six_term_connected_uniform
+theorem gibbs_six_term_connected_uniform {m : Nat} (sw : Vec F m) (K : Mat F m) (hK) {lam : F} (hlam : 0 < lam) {Omega} (hO_unit hO_fix) {r} (hr0 hr1 hgap) {A B} {nA nB n1} (hnA hnB hn1 hA hB h1) (N : Nat) : fabs (gibbsPartition sw K N * gibbsPathSum sw K N A B - gibbsPathSum sw K N A (constOne m) * gibbsPathSum sw K N (constOne m) B) <= fpow lam (2 * N) * (nc 6 * nA * nB * (n1 * n1) * fpow r N)
+-- 18. cone_propagation
+theorem cone_propagation {m : Nat} {M : Mat F m} (hM : forall i j, 0 <= M i j) {Omega v : Vec F m} (hfix : matVec M Omega = Omega) {c : F} (hc : forall i, c * Omega i <= v i) (n : Nat) (i : Fin m) : c * Omega i <= matVec (matPow M n) v i
+-- 19. inner_pow_floor_diag
+theorem inner_pow_floor_diag {m : Nat} {M : Mat F (m + 1)} (hM) {Omega v} (hfix hunit hO_pos hv_pos) : let c := finMin m (fun i => v i / Omega i); 0 < c * c /\ forall n, c * c <= dot (matVec (matPow M n) v) v
+-- 20. inner_pow_floor_offdiag
+theorem inner_pow_floor_offdiag {m : Nat} {M : Mat F (m + 1)} (hM) {Omega u v} (hfix hO_pos hu_pos hv_pos) : let c := finMin m (fun i => u i / Omega i); 0 < c * dot Omega v /\ forall n, c * dot Omega v <= dot (matVec (matPow M n) u) v
+-- 21. normalised_gibbs_clustering
+theorem normalised_gibbs_clustering {m : Nat} (sw : Vec F (m + 1)) (K : Mat F (m + 1)) (hK hK_nn hsw_pos hlam hO_pos hO_unit hO_fix hr0 hr1 hgap hnA hnB hn1 hA hB h1) : 0 < f /\ forall N, 0 < gibbsPartition sw K N /\ fabs (S_N(A,B)/Z_N - (S_N(A,1)/Z_N)*(S_N(1,B)/Z_N)) <= (nc 6 * nA * nB * (n1 * n1) / (f * f)) * fpow r N
+-- 22. inner_ratio_approx
+theorem inner_ratio_approx {m : Nat} (vt : VacuumTransfer F m) {r : F} (hr0 hgap) {qA qB q1} {nA nB n1 d} (hnA hnB hn1 hA hB h1) (hd : 0 < d) (hO1 : 0 < dot vt.Omega q1) (N : Nat) (hden : d <= dot q1 (matVec (matPow vt.T N) qB)) : fabs (dot qA (matVec (matPow vt.T N) qB) / dot q1 (matVec (matPow vt.T N) qB) - dot vt.Omega qA / dot vt.Omega q1) <= (nc 2 * nA * nB * n1 / (d * dot vt.Omega q1)) * fpow r N
+-- 23. groundKernel_stochastic_and_reversible
+theorem groundKernel_stochastic_and_reversible {m : Nat} (vt : VacuumTransfer F m) (hT_nn) (hO_pos) : (forall i j, 0 <= groundKernel vt.T vt.Omega i j) /\ (forall i, finSum m (fun j => groundKernel vt.T vt.Omega i j) = 1) /\ (forall i j, stationaryMeasure vt.Omega i * groundKernel vt.T vt.Omega i j = stationaryMeasure vt.Omega j * groundKernel vt.T vt.Omega j i) /\ finSum m (stationaryMeasure vt.Omega) = 1
+-- 24. groundKernel_intertwining
+theorem groundKernel_intertwining {m : Nat} (vt : VacuumTransfer F m) (hO_pos) (f g : Vec F m) (N : Nat) : matVec (matPow vt.T N) (dressVac vt.Omega f) = dressVac vt.Omega (matVec (matPow (groundKernel vt.T vt.Omega) N) f) /\ expPi vt.Omega (vmul f (matVec (matPow (groundKernel vt.T vt.Omega) N) g)) = dot (dressVac vt.Omega f) (matVec (matPow vt.T N) (dressVac vt.Omega g)) /\ expPi vt.Omega f = dot vt.Omega (dressVac vt.Omega f)
+-- 25. norm_dressVac_sq_le
+theorem norm_dressVac_sq_le {m : Nat} {Omega f : Vec F m} (hunit : dot Omega Omega = 1) {Kf : F} (_hKf : 0 <= Kf) (hf : forall i, fabs (f i) <= Kf) : dot (dressVac Omega f) (dressVac Omega f) <= Kf * Kf
+-- 26. ground_state_clustering_and_susceptibility
+theorem ground_state_clustering_and_susceptibility {m : Nat} (vt : VacuumTransfer F m) (hO_pos) {r : F} (hr0 : 0 <= r) (hr1 : r < 1) (hgap) {f g} {Kf Kg} (hKf hKg hf hg) : (forall N, fabs (E_pi[f * P^N g] - E_pi[f] * E_pi[g]) <= Kf * Kg * fpow r N) /\ (forall M, finSum M (fun N => fabs (E_pi[f * P^N g] - E_pi[f] * E_pi[g])) <= Kf * Kg / (1 - r))
+-- 27. bulk_gibbs_stationary_limit_bound
+theorem bulk_gibbs_stationary_limit_bound {m : Nat} (vt : VacuumTransfer F m) (hO_pos) {r : F} (hr0 : 0 <= r) (hr1 : r <= 1) (hgap) {q1 f g} {n1 Kf Kg d} (hn1 hKf hKg hd hq1 hf hg) (M1 N M2 : Nat) (hden : d <= dot q1 (matVec (matPow vt.T (M1 + N + M2)) q1)) : fabs (Num / Den - E_pi[f * P^N g]) <= (Kf * Kg * (n1 * n1) / d) * (fpow r M1 + fpow r M2 + fpow r (M1 + M2) + fpow r (M1 + N + M2))
+-- 28. dobrushin_single_site_osc_bound
+theorem dobrushin_single_site_osc_bound {p q f1 f2 g1 g2 c dx dy : F} (hp0 : 0 <= p) (hp1 : p <= 1) (hpq : fabs (p - q) <= c) (hf : fabs (f1 - f2) <= dy) (hg : fabs (g1 - g2) <= dy) (hfg : fabs (f2 - g2) <= dx) : fabs ((p * f1 + (1 - p) * g1) - (q * f2 + (1 - q) * g2)) <= dy + c * dx
+-- 29. dobrushin_sharp_rate_le_alpha
+theorem dobrushin_sharp_rate_le_alpha {tb tg alpha : F} (htb : 0 <= tb) (htg : 0 <= tg) (halpha : alpha < 1) (hwin : (1 + 1) * tb + (1 + 1) * tg <= alpha) : let rStar := ((1 + 1) * tb) / (1 - (1 + 1) * tg); 0 < 1 - (1 + 1) * tg /\ 0 <= rStar /\ rStar <= alpha /\ rStar < 1 /\ (0 < tg -> rStar < alpha)
+-- 30. nonvacuity_interacting_rational_witness
+theorem nonvacuity_interacting_rational_witness {tb tg : F} (htb0 : 0 < tb) (htg0 : 0 < tg) (htb : tb <= 1 / nc 9) (htg : tg <= 1 / nc 9) : let alpha := 1 / nc 2; let rStar := ((1 + 1) * tb) / (1 - (1 + 1) * tg); alpha < 1 /\ 0 < (1 + 1) * tb + (1 + 1) * tg /\ (1 + 1) * tb + (1 + 1) * tg <= nc 4 / nc 9 /\ nc 4 / nc 9 < alpha /\ 0 < rStar /\ rStar <= nc 2 / nc 7 /\ nc 2 / nc 7 < alpha /\ 1 / (1 - rStar) <= nc 7 / nc 5
+\end{lstlisting}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

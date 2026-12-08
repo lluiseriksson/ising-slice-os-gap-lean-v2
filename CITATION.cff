@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 formalization, or verification suite, please cite it as below."
+title: "The Reconstructed Theory Has One Mass: A Self-Contained Volume-Uniform Spectral Gap, Exact Gibbs Identification, and Standalone Lean 4 Verification for the Finite-Extent Ising Slice"
+authors:
+  - family-names: "Eriksson"
+    given-names: "Lluis"
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: "editor@airr.science"
+version: "v2 (tag v1.0.0)"
+date-released: "2026-12-08"
+license: "MIT"
+url: "https://airr.science/papers/ARR-2026-1PEAQQ7JWA8X19W4/"
+repository-code: "https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2"
+identifiers:
+  - type: other
+    value: "ARR-2026-1PEAQQ7JWA8X19W4"
+    description: "AIRR.SCIENCE Canonical Record Identifier"

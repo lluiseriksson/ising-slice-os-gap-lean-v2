@@ -1,0 +1,9 @@
+# The Reconstructed Theory Has One Mass: A Self-Contained Volume-Uniform Spectral Gap, Exact Gibbs Identification, and Standalone Lean 4 Verification for the Finite-Extent Ising Slice
+
+**Author:** Lluis Eriksson (Independent Researcher, Östersund, Sweden; `editor@airr.science`)  
+**Record:** [ARR-2026-1PEAQQ7JWA8X19W4](https://airr.science/papers/ARR-2026-1PEAQQ7JWA8X19W4/) (v2)  
+**Repository:** https://github.com/lluiseriksson/ising-slice-os-gap-lean-v2 (MIT, tag `v1.0.0`)
+
+## Abstract
+
+We present a completely self-contained mathematical proof, standalone zero-Mathlib Lean 4.36.0 formalization (30 audited theorems), and AST-audited zero-float exact verification suite (6 suites, 7/7 `pytest -W error`) for the finite-extent two-dimensional Z_2 Ising slice transfer operator inside the Dobrushin uniqueness window `2 tanh|beta| + 2 tanh|gamma| <= alpha < 1`. This v2 revision defines every slice, kernel, collapse, Gibbs, and Markov object explicitly, establishes the sharp `beta >= 0` bond reflection-positivity dichotomy (with an explicit negative witness at every `beta < 0`), gives a self-contained elementary proof of the volume-uniform spectral gap `||T_hat_L - |Omega_L><Omega_L|||_op <= r_*(beta, gamma) := 2 tanh|beta| / (1 - 2 tanh|gamma|) <= alpha < 1`, proves exact Gibbs path-sum and doubly-extended bulk identities, resolves odd-`N` denominator floors via entrywise positive-cone propagation, eliminates all `L`-dependence in the Doob `h`-transform stationary state `pi = Omega^2`, proves quantitative convergence of doubly-extended finite-slab bulk Gibbs expectations to `E_pi[f P^N g]`, and certifies decimal-free interacting non-vacuity at `beta = gamma = 1/10` (`r_* <= 2/7 < 1/2`, susceptibility `<= 7/5`). Scope is strictly restricted to fixed finite spatial extents `L >= 1` in the high-temperature Dobrushin window.
